@@ -3,23 +3,28 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Trading OS | Glass Edition</title>
+    <title>M.V.P. Trading OS | Obsidian Gold Edition</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg-dark: #070b14;
-            --accent: #38bdf8;
-            --glass-bg: rgba(255, 255, 255, 0.03);
-            --glass-border: rgba(255, 255, 255, 0.08);
-            --glass-blur: blur(25px) saturate(180%);
-            --text-main: #f8fafc;
-            --text-muted: #94a3b8;
-            --hover: rgba(255, 255, 255, 0.07);
+            --bg-dark: #060709;
+            --accent: #d4af37;
+            --accent-light: #f3d98b;
+            --accent-dark: #9a7221;
+            --glass-bg: rgba(12, 14, 20, 0.86);
+            --glass-border: rgba(212, 175, 55, 0.22);
+            --glass-blur: blur(26px) saturate(160%);
+            --text-main: #f1f5f9;
+            --text-muted: #8c96aa;
+            --hover: rgba(212, 175, 55, 0.08);
             --sidebar-width: 280px;
         }
         
         body, html { 
             margin: 0; padding: 0; 
-            font-family: 'Segoe UI', system-ui, sans-serif; 
+            font-family: 'Inter', 'Segoe UI', system-ui, sans-serif; 
             background-color: var(--bg-dark); 
             color: var(--text-main); 
             height: 100vh; 
@@ -31,7 +36,7 @@
         #content { 
             position: absolute;
             top: 0; left: 0; width: 100%; height: 100%;
-            background-color: #000;
+            background-color: var(--bg-dark);
             z-index: 1;
         }
         
@@ -39,7 +44,7 @@
 
         #sidebar-trigger {
             position: fixed;
-            top: 0; left: 0; width: 30px; height: 100%;
+            top: 0; left: 0; width: 26px; height: 100%;
             z-index: 150;
             cursor: pointer;
         }
@@ -50,46 +55,50 @@
 
         #mobile-overlay {
             position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0,0,0,0.6);
+            background: rgba(3, 4, 7, 0.72);
+            backdrop-filter: blur(4px);
             opacity: 0; visibility: hidden;
             transition: opacity 0.3s ease;
             z-index: 90;
         }
 
-        /* Визуальный маркер (неоновая капсула) */
+        /* Визуальный маркер (золотая обсидиановая капсула) */
         #edge-marker {
             position: fixed;
             top: 50%;
             left: 0;
             width: 4px;
-            height: 60px;
-            background-color: var(--accent);
+            height: 62px;
+            background: linear-gradient(180deg, var(--accent-light), var(--accent), var(--accent-dark));
             transform: translateY(-50%);
-            border-radius: 0 4px 4px 0;
-            box-shadow: 0 0 8px var(--accent), 0 0 16px rgba(56, 189, 248, 0.4);
-            z-index: 95; /* Лежит под сайдбаром, но над контентом */
-            pointer-events: none; /* Пропускает все нажатия сквозь себя */
-            opacity: 0.7;
-            animation: pulse 2.5s infinite ease-in-out;
+            border-radius: 0 5px 5px 0;
+            box-shadow: 0 0 10px rgba(212, 175, 55, 0.65), 0 0 20px rgba(212, 175, 55, 0.32);
+            z-index: 95;
+            pointer-events: none;
+            opacity: 0.78;
+            animation: pulseGoldEdge 2.6s infinite ease-in-out;
         }
 
-        @keyframes pulse {
-            0% { opacity: 0.3; height: 50px; box-shadow: 0 0 4px var(--accent); }
-            50% { opacity: 0.9; height: 65px; box-shadow: 0 0 12px var(--accent), 0 0 24px rgba(56, 189, 248, 0.6); }
-            100% { opacity: 0.3; height: 50px; box-shadow: 0 0 4px var(--accent); }
+        @keyframes pulseGoldEdge {
+            0% { opacity: 0.35; height: 50px; box-shadow: 0 0 6px rgba(212, 175, 55, 0.45); }
+            50% { opacity: 0.95; height: 68px; box-shadow: 0 0 14px rgba(243, 217, 139, 0.85), 0 0 26px rgba(212, 175, 55, 0.48); }
+            100% { opacity: 0.35; height: 50px; box-shadow: 0 0 6px rgba(212, 175, 55, 0.45); }
         }
 
         #sidebar { 
             position: fixed;
             top: 0; left: 0; height: 100%;
             width: var(--sidebar-width); 
-            background: var(--glass-bg); 
+            box-sizing: border-box;
+            background:
+                radial-gradient(circle at 20% 0%, rgba(212, 175, 55, 0.14), transparent 55%),
+                var(--glass-bg);
             backdrop-filter: var(--glass-blur);
             -webkit-backdrop-filter: var(--glass-blur);
-            padding: 40px 20px; 
-            display: flex; flex-direction: column; gap: 15px; 
+            padding: 36px 20px 28px; 
+            display: flex; flex-direction: column; gap: 12px; 
             border-right: 1px solid var(--glass-border); 
-            box-shadow: 10px 0 30px rgba(0,0,0,0.5);
+            box-shadow: 12px 0 40px rgba(0, 0, 0, 0.72), inset -1px 0 0 rgba(243, 217, 139, 0.08);
             z-index: 100;
             
             transform: translateX(-100%);
@@ -102,38 +111,97 @@
             transform: translateX(0); 
         }
 
-        .logo { 
-            font-size: 24px; font-weight: 800; color: var(--accent); 
-            text-transform: uppercase; margin-bottom: 40px; 
-            letter-spacing: 2px; text-align: center;
-            text-shadow: 0 0 15px rgba(56, 189, 248, 0.5);
+        .logo-wrap {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 26px;
+            padding-bottom: 22px;
             border-bottom: 1px solid var(--glass-border);
-            padding-bottom: 20px;
+        }
+
+        .logo-emblem {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            background: linear-gradient(145deg, #1b1e28, #090b10);
+            border: 1px solid rgba(212, 175, 55, 0.48);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 22px rgba(212, 175, 55, 0.2);
+        }
+
+        .logo-title {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 18px;
+            font-weight: 800;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            background: linear-gradient(135deg, #fbf0c4 0%, #d4af37 52%, #9a7221 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-align: center;
+            line-height: 1.1;
+        }
+
+        .logo-sub {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: 2.6px;
+            text-transform: uppercase;
+            color: #94a3b8;
+            text-align: center;
         }
         
         .nav-btn { 
-            background: transparent; color: var(--text-muted); 
+            background: rgba(255, 255, 255, 0.015);
+            color: var(--text-muted); 
             border: 1px solid transparent; 
-            padding: 16px 20px; border-radius: 8px; 
-            cursor: pointer; font-size: 16px; font-weight: 600; 
-            text-align: left; transition: all 0.2s ease; 
-            display: flex; align-items: center; gap: 12px;
+            padding: 15px 18px;
+            border-radius: 12px; 
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600; 
+            font-family: 'Inter', sans-serif;
+            text-align: left;
+            transition: all 0.2s ease; 
+            display: flex;
+            align-items: center;
+            gap: 12px;
         }
         
         .nav-btn:hover { 
-            background: var(--hover); color: var(--text-main);
-            border-color: var(--glass-border);
+            background: var(--hover);
+            color: var(--accent-light);
+            border-color: rgba(212, 175, 55, 0.32);
+            transform: translateX(2px);
         }
         
         .nav-btn.active { 
-            background: rgba(56, 189, 248, 0.1); 
-            color: var(--accent); 
-            border-color: rgba(56, 189, 248, 0.3);
-            box-shadow: inset 0 0 10px rgba(56, 189, 248, 0.1);
+            background: linear-gradient(135deg, rgba(212, 175, 55, 0.18), rgba(154, 114, 33, 0.10));
+            color: var(--accent-light); 
+            border-color: rgba(212, 175, 55, 0.52);
+            box-shadow: 0 0 18px rgba(212, 175, 55, 0.14), inset 0 1px 0 rgba(251, 240, 196, 0.16);
+        }
+
+        .sidebar-footer {
+            margin-top: auto;
+            padding-top: 16px;
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+            text-align: center;
+            font-size: 10px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: rgba(212, 175, 55, 0.55);
+            font-family: 'Montserrat', sans-serif;
         }
         
         @media (max-width: 768px) {
-            :root { --sidebar-width: 100%; }
+            :root { --sidebar-width: 82vw; }
             
             body { touch-action: pan-y; }
 
@@ -145,8 +213,8 @@
             }
             
             #sidebar {
-                width: 100%;
-                border-right: none;
+                width: var(--sidebar-width);
+                max-width: 320px;
                 transition: transform 0.3s ease;
             }
             
@@ -156,8 +224,6 @@
 
             body.sidebar-open #sidebar { transform: translateX(0); }
             body.sidebar-open #mobile-overlay { opacity: 1; visibility: visible; }
-            
-            /* Скрываем маркер, когда панель открыта на весь экран (для мобильных) */
             body.sidebar-open #edge-marker { opacity: 0; animation: none; }
         }
     </style>
@@ -169,10 +235,31 @@
     <div id="mobile-overlay" onclick="closeSidebarMobile()"></div>
 
     <div id="sidebar">
-        <div class="logo">TRADING OS</div>
-        <button class="nav-btn active" onclick="loadApp('journalpro/index.html', this)">📊 JournalPro</button>
+        <div class="logo-wrap">
+            <div class="logo-emblem">
+                <svg viewBox="0 0 64 64" width="30" height="30" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="MVP Emblem">
+                    <defs>
+                        <linearGradient id="osGold" x1="10" y1="6" x2="54" y2="58" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#fbf0c4"/>
+                            <stop offset="50%" stop-color="#d4af37"/>
+                            <stop offset="100%" stop-color="#8c651c"/>
+                        </linearGradient>
+                    </defs>
+                    <path d="M22 54V46C16 42 13 35 13 27C13 16 21 8 33 8C44 8 50 15 50 24C50 26.5 49.5 28 51.5 30.5L53.5 33C54.2 34 53.6 35.5 52.3 35.8L49.5 36.5V41C49.5 44 47.2 46 44 46H38V54H22Z" fill="url(#osGold)" fill-opacity="0.16" stroke="url(#osGold)" stroke-width="2.2" stroke-linejoin="round"/>
+                    <path d="M31 9V20C33.5 20 33.5 24 31 24V35C28.5 35 28.5 39 31 39V53" stroke="url(#osGold)" stroke-width="1.6" stroke-linecap="round"/>
+                    <path d="M14 27H23C23 24.5 27 24.5 27 27H38C38 29.5 42 29.5 42 27H49" stroke="url(#osGold)" stroke-width="1.6" stroke-linecap="round"/>
+                    <circle cx="38" cy="27" r="3" fill="#fbf0c4"/>
+                </svg>
+            </div>
+            <div class="logo-title">M.V.P. OS</div>
+            <div class="logo-sub">Market Versus Person</div>
+        </div>
+
+        <button class="nav-btn active" onclick="loadApp('journalpro/index.html', this)">📊 M.V.P. Journal</button>
         <button class="nav-btn" onclick="loadApp('calculating_forex/index.html', this)">🧮 Risk Terminal</button>
         <button class="nav-btn" onclick="loadApp('prop_discipline/index.html', this)">🛡️ FP Discipline</button>
+
+        <div class="sidebar-footer">Obsidian Gold Edition</div>
     </div>
     
     <div id="content">
