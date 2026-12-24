@@ -973,6 +973,27 @@
     </div>
   </div>
 
+  <!-- Tag Trades Drilldown Modal -->
+  <div id="tagModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('tagModal')">
+    <div class="mvp-card w-full max-w-md p-5">
+      <div class="flex items-center justify-between mb-3 gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <span id="tagModalBadge" class="px-2.5 py-0.5 rounded-md text-xs font-semibold border truncate">Tag</span>
+        </div>
+        <button class="text-slate-400 hover:text-white shrink-0" onclick="closeModal('tagModal')"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="rounded-xl bg-white/[0.03] border border-white/5 p-3.5 text-center mb-3">
+        <div id="tagModalNetTitle" class="text-[10px] uppercase tracking-widest text-slate-400" data-i18n="tagModalNetLabel">Итог по тегу</div>
+        <div id="tagModalNet" class="font-mono text-2xl font-bold mt-1 privacy-val">+$0</div>
+        <div id="tagModalMeta" class="text-xs text-slate-400 font-mono mt-0.5">0</div>
+      </div>
+      <div class="text-[11px] text-slate-400 mb-2 flex items-center justify-between">
+        <span data-i18n="clickTradeHint">Нажми на сделку, чтобы открыть подробности</span>
+      </div>
+      <div id="tagModalList" class="space-y-2 max-h-72 overflow-y-auto pr-1"></div>
+    </div>
+  </div>
+
   <!-- Share Card 2.0 Modal -->
   <div id="shareModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('shareModal')">
     <div class="mvp-card w-full max-w-lg p-5">
@@ -1139,7 +1160,7 @@
         months: ["Январь", "Февраль", "Март", "Апрель", "Май", "Июнь", "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"],
         topPairsTitle: "Топ инструменты",
         calendarTitle: "Календарь P&L", calendarSub: "Нажми на любой день, чтобы разобрать сделки",
-        dayModalNetLabel: "Чистый итог дня", dayTradesCount: (n) => `${n} сделок`, noTradesDay: "В этот день сделок не было",
+        dayModalNetLabel: "Чистый итог дня", dayTradesCount: (n) => `${n} сделок`, noTradesDay: "В этот день сделок не было", tagModalNetLabel: "Итог по тегу", pairModalNetLabel: "Итог по паре", sessionModalNetLabel: "Итог по сессии", weekdayModalNetLabel: "Итог по дню недели", dirModalNetLabel: "Итог по направлению", clickTradeHint: "Нажми на сделку, чтобы открыть подробности", openTradeTooltip: "Открыть сделку",
         newTradeTitle: "Новая сделка", editTradeTitle: "Редактировать сделку",
         newTradeSub: "Зафиксируй вход, риск и психологию сразу после закрытия",
         pairLabel: "Инструмент", addPairBtn: "Добавить пару", dirLabel: "Направление", dateLabel: "Дата и время",
@@ -1232,7 +1253,7 @@
         months: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
         topPairsTitle: "Top Instruments",
         calendarTitle: "P&L Calendar", calendarSub: "Click any day to review its trades",
-        dayModalNetLabel: "Daily Net P&L", dayTradesCount: (n) => `${n} trades`, noTradesDay: "No trades on this day",
+        dayModalNetLabel: "Daily Net P&L", dayTradesCount: (n) => `${n} trades`, noTradesDay: "No trades on this day", tagModalNetLabel: "Tag Net P&L", pairModalNetLabel: "Pair Net P&L", sessionModalNetLabel: "Session Net P&L", weekdayModalNetLabel: "Weekday Net P&L", dirModalNetLabel: "Direction Net P&L", clickTradeHint: "Click any trade to open full details", openTradeTooltip: "Open trade",
         newTradeTitle: "New Trade", editTradeTitle: "Edit Trade",
         newTradeSub: "Log entry, risk, and psychology right after closing",
         pairLabel: "Instrument", addPairBtn: "Add Pair", dirLabel: "Direction", dateLabel: "Date & Time",
@@ -2108,17 +2129,107 @@
         const badgeCls = item.type === "mistake"
           ? "bg-red-500/15 text-red-300 border-red-500/30"
           : "bg-[rgba(212,175,55,0.12)] text-[#f3d98b] border-[rgba(212,175,55,0.28)]";
+        const safeName = item.name.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
         return `
-          <div class="rounded-xl bg-white/[0.025] border border-white/5 px-3 py-2.5 flex items-center justify-between gap-2">
+          <div class="rounded-xl bg-white/[0.025] border border-white/5 hover:border-[rgba(212,175,55,0.45)] hover:bg-[rgba(212,175,55,0.06)] px-3 py-2.5 flex items-center justify-between gap-2 cursor-pointer transition-all group" onclick="openTagModal('${safeName}', '${item.type}')" title="${d.clickTradeHint}">
             <div class="min-w-0">
               <div class="flex items-center gap-2">
                 <span class="px-2 py-0.5 rounded-md text-[11px] font-medium border ${badgeCls} truncate">${item.name}</span>
                 <span class="text-[11px] text-slate-400 font-mono">${item.count} ${d.trShort} · ${wr}% WR</span>
               </div>
             </div>
-            <div class="font-mono text-xs font-bold shrink-0 privacy-val ${item.pnl >= 0 ? "text-emerald-400" : "text-red-400"}">${fmtMoney(item.pnl)}</div>
+            <div class="flex items-center gap-2 shrink-0">
+              <div class="font-mono text-xs font-bold privacy-val ${item.pnl >= 0 ? "text-emerald-400" : "text-red-400"}">${fmtMoney(item.pnl)}</div>
+              <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-500 group-hover:text-[#f3d98b] transition-colors"></i>
+            </div>
           </div>`;
       }).join("");
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function openTradeFromModal(modalId, tradeId) {
+      closeModal(modalId);
+      editTrade(tradeId);
+    }
+
+    function openDrilldownModal(badgeText, badgeTone, netTitle, list) {
+      const d = T();
+      const sorted = [...list].sort((a, b) => new Date(b.date.replace(" ", "T")) - new Date(a.date.replace(" ", "T")));
+      const net = sorted.reduce((s, t) => s + getTradePnl(t), 0);
+      const wins = sorted.filter(isWinTrade).length;
+      const wr = sorted.length ? Math.round((wins / sorted.length) * 100) : 0;
+
+      const badge = document.getElementById("tagModalBadge");
+      badge.innerText = badgeText;
+      if (badgeTone === "red") {
+        badge.className = "px-2.5 py-0.5 rounded-md text-xs font-semibold border bg-red-500/15 text-red-300 border-red-500/35 truncate";
+      } else if (badgeTone === "green") {
+        badge.className = "px-2.5 py-0.5 rounded-md text-xs font-semibold border bg-emerald-500/15 text-emerald-300 border-emerald-500/35 truncate";
+      } else {
+        badge.className = "px-2.5 py-0.5 rounded-md text-xs font-semibold border bg-[rgba(212,175,55,0.14)] text-[#f3d98b] border-[rgba(212,175,55,0.38)] truncate";
+      }
+
+      document.getElementById("tagModalNetTitle").innerText = netTitle;
+      const netEl = document.getElementById("tagModalNet");
+      netEl.innerText = fmtMoney(net);
+      netEl.className = "font-mono text-2xl font-bold mt-1 privacy-val " + (net >= 0 ? "text-emerald-400" : "text-red-400");
+      document.getElementById("tagModalMeta").innerText = `${sorted.length} ${d.trShort} · ${wr}% WR`;
+
+      const box = document.getElementById("tagModalList");
+      box.innerHTML = sorted.length ? sorted.map(t => {
+        const pnl = getTradePnl(t);
+        const r = getTradeR(t);
+        const win = isWinTrade(t);
+        return `<div class="rounded-xl bg-white/[0.03] border border-white/5 hover:border-[rgba(212,175,55,0.5)] hover:bg-[rgba(212,175,55,0.06)] px-3.5 py-2.5 flex items-center justify-between gap-2 cursor-pointer transition-all group" onclick="openTradeFromModal('tagModal', ${t.id})" title="${d.openTradeTooltip}">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${t.position === "Long" ? "bg-emerald-500/20 text-emerald-300" : "bg-red-500/20 text-red-300"}">${t.position}</span>
+              <span class="font-mono font-bold text-sm text-white">${t.coin}</span>
+              <span class="font-mono text-[10px] text-slate-500">${t.date.slice(0, 10)}</span>
+            </div>
+            ${t.setup ? `<p class="text-[11px] text-slate-400 mt-1 truncate">${t.setup}</p>` : ""}
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <div class="text-right">
+              <div class="font-mono font-bold text-sm privacy-val ${win ? "text-emerald-400" : "text-red-400"}">${fmtMoney(pnl)}</div>
+              <div class="font-mono text-[10px] text-slate-400">${t.risk > 0 ? `${r >= 0 ? "+" : ""}${r.toFixed(1)}R · ` : ""}${t.result}%</div>
+            </div>
+            <i data-lucide="chevron-right" class="w-4 h-4 text-slate-500 group-hover:text-[#f3d98b] transition-colors"></i>
+          </div>
+        </div>`;
+      }).join("") : `<div class="text-xs text-slate-500 text-center py-4">${d.noData}</div>`;
+
+      openModal("tagModal");
+    }
+
+    function openTagModal(tagName, type) {
+      const list = trades.filter(t => type === "mistake" ? getTradeMistakes(t).includes(tagName) : getTradeSetups(t).includes(tagName));
+      openDrilldownModal(tagName, type === "mistake" ? "red" : "gold", T().tagModalNetLabel, list);
+    }
+
+    function openPairModal(pairName) {
+      const list = trades.filter(t => t.coin === pairName);
+      openDrilldownModal(pairName, "gold", T().pairModalNetLabel, list);
+    }
+
+    function openDirModal(dir) {
+      const list = trades.filter(t => t.position === dir);
+      openDrilldownModal(dir, dir === "Long" ? "green" : "red", T().dirModalNetLabel, list);
+    }
+
+    function openSessionModal(sessionKey) {
+      const list = trades.filter(t => getSessionKey(t.date) === sessionKey);
+      openDrilldownModal(T().sessions[sessionKey], "gold", T().sessionModalNetLabel, list);
+    }
+
+    function openWeekdayModal(dayIdx) {
+      const list = trades.filter(t => {
+        const dt = new Date(t.date.replace(" ", "T"));
+        if (isNaN(dt.getTime())) return false;
+        const idx = dt.getDay() === 0 ? 6 : dt.getDay() - 1;
+        return idx === dayIdx;
+      });
+      openDrilldownModal(T().weekdays[dayIdx], "gold", T().weekdayModalNetLabel, list);
     }
 
     // ==================== CHARTS ====================
@@ -2315,6 +2426,19 @@
         options: {
           responsive: true,
           maintainAspectRatio: false,
+          onHover: (event, elements) => {
+            event.native.target.style.cursor = elements.length ? "pointer" : "default";
+          },
+          onClick: (_event, elements) => {
+            if (!elements.length) return;
+            const idx = elements[0].index;
+            if (breakdownMode === "sessions") {
+              const keys = ["asia", "london", "overlap", "ny", "night"];
+              openSessionModal(keys[idx]);
+            } else {
+              openWeekdayModal(idx);
+            }
+          },
           plugins: { legend: { display: false } },
           scales: {
             x: { grid: { display: false }, ticks: { color: "#94a3b8", font: { size: 11 } } },
@@ -2334,14 +2458,21 @@
       });
       const L = calcDir(longs), S = calcDir(shorts);
 
+      const d = T();
       document.getElementById("directionStats").innerHTML = `
-        <div class="rounded-lg bg-emerald-500/5 border border-emerald-500/20 px-3 py-2 flex items-center justify-between text-xs">
+        <div class="rounded-lg bg-emerald-500/5 border border-emerald-500/20 hover:border-emerald-400/60 hover:bg-emerald-500/10 px-3 py-2 flex items-center justify-between text-xs cursor-pointer transition-all group" onclick="openDirModal('Long')" title="${d.clickTradeHint}">
           <span class="font-semibold text-emerald-300">Long <span class="text-slate-400 font-mono">(${L.count} · ${L.wr}%)</span></span>
-          <span class="font-mono font-bold privacy-val ${L.pnl >= 0 ? "text-emerald-400" : "text-red-400"}">${fmtMoney(L.pnl)}</span>
+          <div class="flex items-center gap-1.5">
+            <span class="font-mono font-bold privacy-val ${L.pnl >= 0 ? "text-emerald-400" : "text-red-400"}">${fmtMoney(L.pnl)}</span>
+            <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-500 group-hover:text-emerald-300 transition-colors"></i>
+          </div>
         </div>
-        <div class="rounded-lg bg-red-500/5 border border-red-500/20 px-3 py-2 flex items-center justify-between text-xs">
+        <div class="rounded-lg bg-red-500/5 border border-red-500/20 hover:border-red-400/60 hover:bg-red-500/10 px-3 py-2 flex items-center justify-between text-xs cursor-pointer transition-all group" onclick="openDirModal('Short')" title="${d.clickTradeHint}">
           <span class="font-semibold text-red-300">Short <span class="text-slate-400 font-mono">(${S.count} · ${S.wr}%)</span></span>
-          <span class="font-mono font-bold privacy-val ${S.pnl >= 0 ? "text-emerald-400" : "text-red-400"}">${fmtMoney(S.pnl)}</span>
+          <div class="flex items-center gap-1.5">
+            <span class="font-mono font-bold privacy-val ${S.pnl >= 0 ? "text-emerald-400" : "text-red-400"}">${fmtMoney(S.pnl)}</span>
+            <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-500 group-hover:text-red-300 transition-colors"></i>
+          </div>
         </div>`;
 
       const pMap = {};
@@ -2353,12 +2484,19 @@
       });
       const pList = Object.values(pMap).sort((a, b) => b.pnl - a.pnl);
       document.getElementById("pairsStats").innerHTML = pList.length
-        ? pList.map(p => `
-          <div class="flex items-center justify-between text-xs py-1 px-2 rounded-lg bg-white/[0.02]">
+        ? pList.map(p => {
+          const safeCoin = p.coin.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+          return `
+          <div class="flex items-center justify-between text-xs py-1.5 px-2.5 rounded-lg bg-white/[0.02] border border-transparent hover:border-[rgba(212,175,55,0.42)] hover:bg-[rgba(212,175,55,0.06)] cursor-pointer transition-all group" onclick="openPairModal('${safeCoin}')" title="${d.clickTradeHint}">
             <span class="font-mono font-semibold text-slate-200">${p.coin} <span class="text-slate-500 font-normal">(${p.count})</span></span>
-            <span class="font-mono font-bold privacy-val ${p.pnl >= 0 ? "text-emerald-400" : "text-red-400"}">${fmtMoney(p.pnl)}</span>
-          </div>`).join("")
-        : `<div class="text-xs text-slate-500">${T().noData}</div>`;
+            <div class="flex items-center gap-1.5">
+              <span class="font-mono font-bold privacy-val ${p.pnl >= 0 ? "text-emerald-400" : "text-red-400"}">${fmtMoney(p.pnl)}</span>
+              <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-500 group-hover:text-[#f3d98b] transition-colors"></i>
+            </div>
+          </div>`;
+        }).join("")
+        : `<div class="text-xs text-slate-500">${d.noData}</div>`;
+      if (window.lucide) lucide.createIcons();
     }
 
     // ==================== CALENDAR ====================
@@ -2411,18 +2549,22 @@
       const box = document.getElementById("dayModalList");
       box.innerHTML = list.length ? list.map(t => {
         const pnl = getTradePnl(t);
+        const r = getTradeR(t);
         const win = isWinTrade(t);
-        return `<div class="rounded-xl bg-white/[0.03] border border-white/5 px-3.5 py-2.5 flex items-center justify-between">
-          <div>
+        return `<div class="rounded-xl bg-white/[0.03] border border-white/5 hover:border-[rgba(212,175,55,0.5)] hover:bg-[rgba(212,175,55,0.06)] px-3.5 py-2.5 flex items-center justify-between gap-2 cursor-pointer transition-all group" onclick="openTradeFromModal('dayModal', ${t.id})" title="${d.openTradeTooltip}">
+          <div class="min-w-0">
             <div class="flex items-center gap-2">
               <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${t.position === "Long" ? "bg-emerald-500/20 text-emerald-300" : "bg-red-500/20 text-red-300"}">${t.position}</span>
               <span class="font-mono font-bold text-sm text-white">${t.coin}</span>
             </div>
-            ${t.setup ? `<p class="text-[11px] text-slate-400 mt-1 line-clamp-1">${t.setup}</p>` : ""}
+            ${t.setup ? `<p class="text-[11px] text-slate-400 mt-1 truncate">${t.setup}</p>` : ""}
           </div>
-          <div class="text-right shrink-0 ml-2">
-            <div class="font-mono font-bold text-sm privacy-val ${win ? "text-emerald-400" : "text-red-400"}">${fmtMoney(pnl)}</div>
-            <div class="font-mono text-[10px] text-slate-400">${t.result}%</div>
+          <div class="flex items-center gap-2 shrink-0">
+            <div class="text-right">
+              <div class="font-mono font-bold text-sm privacy-val ${win ? "text-emerald-400" : "text-red-400"}">${fmtMoney(pnl)}</div>
+              <div class="font-mono text-[10px] text-slate-400">${t.risk > 0 ? `${r >= 0 ? "+" : ""}${r.toFixed(1)}R · ` : ""}${t.result}%</div>
+            </div>
+            <i data-lucide="chevron-right" class="w-4 h-4 text-slate-500 group-hover:text-[#f3d98b] transition-colors"></i>
           </div>
         </div>`;
       }).join("") : `<div class="text-xs text-slate-500 text-center py-4">${d.noTradesDay}</div>`;
@@ -2561,13 +2703,19 @@
           <div class="font-mono text-xl font-bold mt-1 privacy-val ${sm.netUsd >= 0 ? "text-emerald-400" : "text-red-400"}">${fmtMoney(sm.netUsd)}</div>
           <div class="text-[11px] text-slate-400 font-mono mt-0.5">${sm.total} ${d.trShort} · ${sm.winRate.toFixed(0)}% WR</div>
         </div>
-        <div class="rounded-xl bg-emerald-500/5 border border-emerald-500/20 p-4">
-          <div class="text-[10px] uppercase tracking-wider text-emerald-300/80">${d.digBest}</div>
+        <div class="rounded-xl bg-emerald-500/5 border border-emerald-500/20 p-4 ${best ? "hover:border-emerald-400/60 hover:bg-emerald-500/10 cursor-pointer transition-all group" : ""}" ${best ? `onclick="editTrade(${best.id})" title="${d.openTradeTooltip}"` : ""}>
+          <div class="flex items-center justify-between">
+            <div class="text-[10px] uppercase tracking-wider text-emerald-300/80">${d.digBest}</div>
+            ${best ? `<i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-emerald-400/60 group-hover:text-emerald-300 transition-colors"></i>` : ""}
+          </div>
           <div class="font-mono text-xl font-bold mt-1 text-emerald-400 privacy-val">${best ? fmtMoney(getTradePnl(best)) : "—"}</div>
           <div class="text-[11px] text-slate-400 font-mono mt-0.5">${best ? `${best.coin} (${getTradeR(best).toFixed(1)}R)` : d.noData}</div>
         </div>
-        <div class="rounded-xl bg-red-500/5 border border-red-500/20 p-4">
-          <div class="text-[10px] uppercase tracking-wider text-red-300/80">${d.digWorst}</div>
+        <div class="rounded-xl bg-red-500/5 border border-red-500/20 p-4 ${worst && getTradePnl(worst) < 0 ? "hover:border-red-400/60 hover:bg-red-500/10 cursor-pointer transition-all group" : ""}" ${worst && getTradePnl(worst) < 0 ? `onclick="editTrade(${worst.id})" title="${d.openTradeTooltip}"` : ""}>
+          <div class="flex items-center justify-between">
+            <div class="text-[10px] uppercase tracking-wider text-red-300/80">${d.digWorst}</div>
+            ${worst && getTradePnl(worst) < 0 ? `<i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-red-400/60 group-hover:text-red-300 transition-colors"></i>` : ""}
+          </div>
           <div class="font-mono text-xl font-bold mt-1 text-red-400 privacy-val">${worst && getTradePnl(worst) < 0 ? fmtMoney(getTradePnl(worst)) : "—"}</div>
           <div class="text-[11px] text-slate-400 font-mono mt-0.5">${worst && getTradePnl(worst) < 0 ? `${worst.coin}` : d.digNoLosses}</div>
         </div>
