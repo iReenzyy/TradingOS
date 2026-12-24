@@ -1,294 +1,2798 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Дневник Трейдера | Market Versus Person</title>
-    
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Roboto+Mono:wght@400;600&display=swap" rel="stylesheet">
-    
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css" rel="stylesheet">
-    
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
-    <link rel="stylesheet" href="https://npmcdn.com/flatpickr/dist/themes/dark.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>M.V.P. Journal | Market Versus Person</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Montserrat', 'Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            obsidian: '#060709',
+            carbon: '#0d0f14',
+            panel: '#13161e',
+            gold: {
+              light: '#f3d98b',
+              DEFAULT: '#d4af37',
+              dark: '#9b7424',
+            },
+            crimson: {
+              DEFAULT: '#ef4444',
+              dark: '#7f1d1d',
+            },
+            emerald: {
+              DEFAULT: '#22c55e',
+              dark: '#14532d',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --bg-obsidian: #060709;
+      --bg-panel: #10131a;
+      --bg-panel-elev: #151923;
+      --gold-1: #f5de97;
+      --gold-2: #d4af37;
+      --gold-3: #9a7221;
+      --border-subtle: rgba(212, 175, 55, 0.16);
+      --border-strong: rgba(212, 175, 55, 0.42);
+      --silver: #cbd5e1;
+      --muted: #7c8598;
+      --win: #22c55e;
+      --loss: #ef4444;
+    }
 
-    <link rel="stylesheet" href="style.css">
+    * { box-sizing: border-box; }
 
-    <script src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/vanilla-tilt/1.8.0/vanilla-tilt.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    body {
+      background-color: var(--bg-obsidian);
+      background-image:
+        radial-gradient(ellipse 80% 50% at 50% -10%, rgba(212, 175, 55, 0.10), transparent 60%),
+        linear-gradient(rgba(212, 175, 55, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(212, 175, 55, 0.025) 1px, transparent 1px);
+      background-size: 100% 100%, 44px 44px, 44px 44px;
+      color: #f1f5f9;
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .text-gold-gradient {
+      background: linear-gradient(135deg, #fbf0c4 0%, #d4af37 48%, #a67c23 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .text-silver-gradient {
+      background: linear-gradient(180deg, #f8fafc 0%, #94a3b8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .mvp-card {
+      background: linear-gradient(160deg, rgba(22, 26, 36, 0.94) 0%, rgba(12, 14, 20, 0.98) 100%);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(245, 222, 151, 0.08);
+      position: relative;
+      transition: border-color 0.22s ease, transform 0.22s ease, box-shadow 0.22s ease;
+    }
+    .mvp-card:hover {
+      border-color: rgba(212, 175, 55, 0.30);
+    }
+
+    .mvp-card-gold {
+      background:
+        radial-gradient(circle at 88% 15%, rgba(212, 175, 55, 0.14), transparent 55%),
+        linear-gradient(150deg, #171a22 0%, #0b0d12 100%);
+      border: 1px solid rgba(212, 175, 55, 0.38);
+      border-radius: 18px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65), 0 0 24px rgba(212, 175, 55, 0.08), inset 0 1px 0 rgba(251, 240, 196, 0.22);
+    }
+
+    .red-folder-card {
+      background: linear-gradient(135deg, rgba(127, 29, 29, 0.42) 0%, rgba(45, 10, 14, 0.85) 100%);
+      border: 1px solid rgba(239, 68, 68, 0.55);
+      box-shadow: 0 0 24px rgba(220, 38, 38, 0.22), inset 0 1px 0 rgba(252, 165, 165, 0.18);
+    }
+    .red-folder-bar {
+      box-shadow: 0 0 14px rgba(239, 68, 68, 0.85);
+    }
+
+    .pulse-warn {
+      animation: pulseGold 2.6s infinite;
+      border-color: rgba(245, 158, 11, 0.55) !important;
+    }
+    .pulse-danger {
+      animation: pulseRed 1.3s infinite;
+      border-color: rgba(239, 68, 68, 0.8) !important;
+    }
+    @keyframes pulseGold {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.28); }
+      50% { box-shadow: 0 0 22px 2px rgba(245, 158, 11, 0.25); }
+    }
+    @keyframes pulseRed {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.42); }
+      50% { box-shadow: 0 0 28px 4px rgba(239, 68, 68, 0.32); }
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #f3d98b 0%, #d4af37 52%, #a67c23 100%);
+      color: #090a0d;
+      font-weight: 700;
+      border: 1px solid rgba(251, 240, 196, 0.5);
+      box-shadow: 0 4px 18px rgba(212, 175, 55, 0.28);
+      transition: all 0.2s ease;
+    }
+    .btn-gold:hover {
+      filter: brightness(1.07);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 24px rgba(212, 175, 55, 0.42);
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      color: #cbd5e1;
+      transition: all 0.2s ease;
+    }
+    .btn-ghost:hover {
+      border-color: rgba(212, 175, 55, 0.45);
+      color: #f3d98b;
+      background: rgba(212, 175, 55, 0.07);
+    }
+    .btn-ghost.active {
+      background: rgba(212, 175, 55, 0.14);
+      border-color: rgba(212, 175, 55, 0.55);
+      color: #f3d98b;
+    }
+
+    .mvp-input {
+      background: #0a0c11;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #f8fafc;
+      border-radius: 10px;
+      padding: 10px 13px;
+      font-size: 0.9rem;
+      width: 100%;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .mvp-input:focus {
+      outline: none;
+      border-color: #d4af37;
+      box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.14);
+    }
+    .mvp-input::placeholder { color: #525c70; }
+    select.mvp-input option { background: #10131a; color: #f8fafc; }
+
+    .nav-pill {
+      color: #8c96aa;
+      border: 1px solid transparent;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+    .nav-pill:hover {
+      color: #e2e8f0;
+      background: rgba(255, 255, 255, 0.04);
+    }
+    .nav-pill.active {
+      background: linear-gradient(135deg, rgba(212, 175, 55, 0.18), rgba(155, 116, 36, 0.10));
+      border-color: rgba(212, 175, 55, 0.45);
+      color: #f3d98b;
+      box-shadow: 0 0 18px rgba(212, 175, 55, 0.12);
+    }
+
+    .chip-setup {
+      border: 1px solid rgba(212, 175, 55, 0.22);
+      background: rgba(212, 175, 55, 0.04);
+      color: #cbd5e1;
+      transition: all 0.16s ease;
+    }
+    .chip-setup:hover { border-color: rgba(212, 175, 55, 0.55); color: #f3d98b; }
+    .chip-setup.active {
+      background: linear-gradient(135deg, rgba(212, 175, 55, 0.28), rgba(155, 116, 36, 0.22));
+      border-color: #d4af37;
+      color: #fbf0c4;
+      box-shadow: 0 0 12px rgba(212, 175, 55, 0.2);
+    }
+
+    .chip-mistake {
+      border: 1px solid rgba(239, 68, 68, 0.22);
+      background: rgba(239, 68, 68, 0.04);
+      color: #fca5a5;
+      transition: all 0.16s ease;
+    }
+    .chip-mistake:hover { border-color: rgba(239, 68, 68, 0.6); color: #fecaca; }
+    .chip-mistake.active {
+      background: linear-gradient(135deg, rgba(220, 38, 38, 0.36), rgba(127, 29, 29, 0.36));
+      border-color: #ef4444;
+      color: #ffffff;
+      box-shadow: 0 0 14px rgba(239, 68, 68, 0.28);
+    }
+
+    body.privacy-active .privacy-val {
+      filter: blur(7px);
+      user-select: none;
+    }
+
+    .cal-day {
+      aspect-ratio: 1 / 0.92;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .cal-day:hover {
+      border-color: rgba(212, 175, 55, 0.6);
+      transform: translateY(-1px);
+    }
+    .cal-day.empty {
+      background: transparent;
+      border-color: transparent;
+      cursor: default;
+      pointer-events: none;
+    }
+    .cal-day.win {
+      background: linear-gradient(160deg, rgba(34, 197, 94, 0.16), rgba(20, 83, 45, 0.14));
+      border-color: rgba(34, 197, 94, 0.38);
+    }
+    .cal-day.loss {
+      background: linear-gradient(160deg, rgba(239, 68, 68, 0.18), rgba(127, 29, 29, 0.18));
+      border-color: rgba(239, 68, 68, 0.42);
+    }
+
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #060709; }
+    ::-webkit-scrollbar-thumb { background: #262b38; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #d4af37; }
+
+    #toastContainer {
+      position: fixed;
+      bottom: 22px;
+      right: 20px;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .toast-item {
+      pointer-events: auto;
+      background: linear-gradient(135deg, #171b24, #0d1016);
+      border: 1px solid rgba(212, 175, 55, 0.5);
+      color: #f8fafc;
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.65);
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      animation: slideInToast 0.25s ease-out;
+    }
+    @keyframes slideInToast {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .fade-view { animation: fadeView 0.24s ease-out; }
+    @keyframes fadeView {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 4, 7, 0.80);
+      backdrop-filter: blur(8px);
+      z-index: 1000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .drop-zone {
+      border: 1.5px dashed rgba(212, 175, 55, 0.28);
+      background: rgba(212, 175, 55, 0.02);
+      border-radius: 12px;
+      transition: all 0.2s ease;
+    }
+    .drop-zone:hover, .drop-zone.dragover {
+      border-color: #d4af37;
+      background: rgba(212, 175, 55, 0.07);
+    }
+
+    input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+      filter: invert(0.85) sepia(0.4) saturate(2) hue-rotate(10deg);
+      cursor: pointer;
+    }
+  </style>
 </head>
-<body>
+<body class="pb-16">
 
-    <div class="container py-4">
-        <header class="d-flex justify-content-between align-items-center mb-4 fade-in">
+  <!-- TOP HEADER -->
+  <header class="sticky top-0 z-40 border-b border-[rgba(212,175,55,0.16)] bg-[#060709]/90 backdrop-blur-xl">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+      <!-- Brand Lockup with Custom Golden Puzzle-Head Emblem -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#1a1d26] to-[#0a0c10] border border-[rgba(212,175,55,0.45)] flex items-center justify-center shrink-0 shadow-[0_0_18px_rgba(212,175,55,0.18)]">
+          <svg viewBox="0 0 64 64" class="w-7 h-7" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="MVP Emblem">
+            <defs>
+              <linearGradient id="mvpGold" x1="10" y1="6" x2="54" y2="58" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#fbf0c4"/>
+                <stop offset="50%" stop-color="#d4af37"/>
+                <stop offset="100%" stop-color="#8c651c"/>
+              </linearGradient>
+            </defs>
+            <path d="M22 54V46C16 42 13 35 13 27C13 16 21 8 33 8C44 8 50 15 50 24C50 26.5 49.5 28 51.5 30.5L53.5 33C54.2 34 53.6 35.5 52.3 35.8L49.5 36.5V41C49.5 44 47.2 46 44 46H38V54H22Z" fill="url(#mvpGold)" fill-opacity="0.16" stroke="url(#mvpGold)" stroke-width="2.2" stroke-linejoin="round"/>
+            <path d="M31 9V20C33.5 20 33.5 24 31 24V35C28.5 35 28.5 39 31 39V53" stroke="url(#mvpGold)" stroke-width="1.6" stroke-linecap="round"/>
+            <path d="M14 27H23C23 24.5 27 24.5 27 27H38C38 29.5 42 29.5 42 27H49" stroke="url(#mvpGold)" stroke-width="1.6" stroke-linecap="round"/>
+            <circle cx="38" cy="27" r="3" fill="#fbf0c4"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-baseline gap-1.5 leading-none">
+            <span class="font-display text-[11px] sm:text-xs font-semibold tracking-[0.22em] text-silver-gradient uppercase">MARKET VERSUS</span>
+            <span class="font-display text-sm sm:text-base font-extrabold tracking-[0.14em] text-gold-gradient uppercase">PERSON</span>
+          </div>
+          <div class="flex items-center gap-2 mt-1">
+            <span class="text-[10px] font-mono tracking-[0.26em] text-[#d4af37]/80 uppercase">M.V.P. JOURNAL</span>
+            <span class="hidden sm:inline text-[11px] text-slate-500" id="headerGreeting"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Desktop Navigation -->
+      <nav class="hidden md:flex items-center gap-1.5 bg-[#0c0e14] p-1 rounded-xl border border-white/5">
+        <button class="nav-pill active px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5" data-tab="dashboard" onclick="switchTab('dashboard')">
+          <i data-lucide="layout-dashboard" class="w-3.5 h-3.5"></i>
+          <span data-i18n="tabDashboard">Дашборд</span>
+        </button>
+        <button class="nav-pill px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5" data-tab="input" onclick="switchTab('input')">
+          <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
+          <span data-i18n="tabInput">Новая сделка</span>
+        </button>
+        <button class="nav-pill px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5" data-tab="journal" onclick="switchTab('journal')">
+          <i data-lucide="scroll-text" class="w-3.5 h-3.5"></i>
+          <span data-i18n="tabJournal">Журнал</span>
+        </button>
+        <button class="nav-pill px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5" data-tab="profile" onclick="switchTab('profile')">
+          <i data-lucide="trophy" class="w-3.5 h-3.5"></i>
+          <span data-i18n="tabProfile">Профиль MVP</span>
+        </button>
+      </nav>
+
+      <!-- Utility Actions -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="demoToggleBtn" class="btn-ghost px-2.5 py-2 rounded-lg text-xs font-medium flex items-center gap-1.5" onclick="toggleDemoData()" data-i18n-title="demoTooltip">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5 text-[#d4af37]"></i>
+          <span class="hidden sm:inline" id="demoBtnLabel" data-i18n="demoBtn">Демо</span>
+        </button>
+        <button id="privacyBtn" class="btn-ghost w-9 h-9 rounded-lg flex items-center justify-center" onclick="togglePrivacy()" data-i18n-title="privacyTooltip">
+          <i data-lucide="eye" class="w-4 h-4" id="privacyIcon"></i>
+        </button>
+        <button class="btn-ghost w-9 h-9 rounded-lg flex items-center justify-center" onclick="openModal('dataModal')" data-i18n-title="backupTooltip">
+          <i data-lucide="hard-drive-download" class="w-4 h-4"></i>
+        </button>
+        <button id="langBtn" class="btn-ghost px-2.5 h-9 rounded-lg text-xs font-mono font-semibold" onclick="toggleLang()">RU</button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Strip -->
+    <div class="md:hidden border-t border-white/5 px-3 py-1.5 flex items-center justify-between gap-1 overflow-x-auto bg-[#090b10]">
+      <button class="nav-pill active flex-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold flex items-center justify-center gap-1" data-tab="dashboard" onclick="switchTab('dashboard')">
+        <i data-lucide="layout-dashboard" class="w-3.5 h-3.5"></i>
+        <span data-i18n="tabDashboardShort">Дашборд</span>
+      </button>
+      <button class="nav-pill flex-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold flex items-center justify-center gap-1" data-tab="input" onclick="switchTab('input')">
+        <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
+        <span data-i18n="tabInputShort">Ввод</span>
+      </button>
+      <button class="nav-pill flex-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold flex items-center justify-center gap-1" data-tab="journal" onclick="switchTab('journal')">
+        <i data-lucide="scroll-text" class="w-3.5 h-3.5"></i>
+        <span data-i18n="tabJournal">Журнал</span>
+      </button>
+      <button class="nav-pill flex-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold flex items-center justify-center gap-1" data-tab="profile" onclick="switchTab('profile')">
+        <i data-lucide="trophy" class="w-3.5 h-3.5"></i>
+        <span data-i18n="tabProfileShort">MVP</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- DEMO NOTICE BANNER -->
+  <div id="demoBanner" class="hidden max-w-7xl mx-auto px-4 sm:px-6 pt-3">
+    <div class="rounded-xl border border-[rgba(212,175,55,0.3)] bg-[rgba(212,175,55,0.06)] px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div class="flex items-center gap-2 text-[#f3d98b]">
+        <i data-lucide="sparkles" class="w-4 h-4 shrink-0"></i>
+        <span data-i18n="demoBannerText">Загружен демонстрационный набор (14 сделок), чтобы сразу оценить графики и радар. Твой JSON-бэкап из старого JournalPro полностью совместим.</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button class="px-2.5 py-1 rounded-md bg-white/10 hover:bg-white/15 text-slate-200 font-medium" onclick="openModal('dataModal')" data-i18n="importOwnBtn">Импорт своего JSON</button>
+        <button class="px-2.5 py-1 rounded-md bg-red-500/20 hover:bg-red-500/30 text-red-200 font-medium" onclick="clearAllTradesPrompt()" data-i18n="clearDemoBtn">Очистить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN CONTAINER -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 pt-5">
+
+    <!-- ==================== TAB 1: DASHBOARD ==================== -->
+    <section id="view-dashboard" class="fade-view space-y-5">
+
+      <!-- Top Tactical Strip: Daily Risk Guard + Streaks / Anti-Tilt -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- Daily Risk Guard -->
+        <div id="riskCard" class="mvp-card p-5 lg:col-span-5 flex flex-col justify-between">
+          <div class="flex items-start justify-between gap-3 mb-3">
             <div>
-                <h2 class="mb-0"><i class="fas fa-chart-line text-primary"></i> <span id="appTitle">Дневник</span></h2>
-                <small class="text-muted" id="greeting">Market Versus Person</small>
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-[#d4af37]" id="riskDot"></span>
+                <span class="text-[11px] uppercase tracking-[0.16em] text-slate-400 font-semibold" data-i18n="riskGuardTitle">Дневной риск-контроль</span>
+              </div>
+              <div class="flex items-baseline gap-2.5 mt-1.5">
+                <span id="riskTodayVal" class="font-mono text-2xl font-bold privacy-val text-slate-100">$0.00</span>
+                <span id="riskLimitLabel" class="text-xs font-mono text-slate-400 privacy-val">Лимит: $300</span>
+              </div>
             </div>
-            <div class="d-flex gap-2">
-                <button class="btn btn-icon" id="dataBtn" onclick="openDataModal()" title="Data Backup"><i class="fas fa-save"></i></button>
-                <button class="btn btn-icon" id="privacyBtn" onclick="togglePrivacy()" title="Privacy Mode"><i class="fas fa-eye"></i></button>
-                <div class="dropdown">
-                    <button class="btn btn-icon" type="button" data-bs-toggle="dropdown"><i class="fas fa-globe"></i></button>
-                    <ul class="dropdown-menu dropdown-menu-dark">
-                        <li><a class="dropdown-item" href="#" onclick="setLang('ru')">Русский</a></li>
-                        <li><a class="dropdown-item" href="#" onclick="setLang('en')">English</a></li>
-                    </ul>
-                </div>
+            <div class="flex items-center gap-2">
+              <span id="riskStatusBadge" class="px-2.5 py-1 rounded-md text-[10px] font-mono font-bold tracking-wider uppercase bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">БЕЗОПАСНО</span>
+              <button class="btn-ghost w-8 h-8 rounded-lg flex items-center justify-center" onclick="openRiskModal()" data-i18n-title="riskSettingsTooltip">
+                <i data-lucide="settings-2" class="w-3.5 h-3.5"></i>
+              </button>
             </div>
-        </header>
-
-        <div id="mainSection" class="fade-in">
-            <div class="card">
-                <div class="d-flex justify-content-between align-items-center mb-3">
-                    <h4 class="mb-0" data-translate="newTradeTitle">Новая сделка</h4>
-                    <span id="rrPreviewBadge" class="badge bg-secondary font-mono" style="opacity: 0; transition: opacity 0.3s;">R:R 1:3.0</span>
-                </div>
-
-                <form id="tradeForm" onsubmit="saveTrade(event)">
-                    <div class="row g-3">
-                        <div class="col-6 col-md-3">
-                            <label class="form-label" data-translate="coin">Монета</label>
-                            <div class="input-group">
-                                <select class="form-select" id="coin" required></select>
-                                <button type="button" class="btn btn-outline-secondary" onclick="openAddCoinModal()">+</button>
-                            </div>
-                        </div>
-                        <div class="col-6 col-md-3">
-                            <label class="form-label" data-translate="position">Позиция</label>
-                            <select class="form-select" id="position">
-                                <option value="Long" class="text-success">Long 🟢</option>
-                                <option value="Short" class="text-danger">Short 🔴</option>
-                            </select>
-                        </div>
-                        <div class="col-6 col-md-3">
-                            <label class="form-label" data-translate="date">Дата и Время</label>
-                            <input type="text" class="form-control" id="open_date" placeholder="Выберите дату..." required>
-                        </div>
-                        
-                        <div class="col-6 col-md-3">
-                            <label class="form-label" data-translate="risk">Риск ($)</label>
-                            <div class="input-group">
-                                <input type="number" class="form-control" id="risk" step="0.01" placeholder="0.00" oninput="calcMetrics()">
-                                <button type="button" class="btn btn-outline-secondary" onclick="openCalculator()" title="Risk Calculator">
-                                    <i class="fas fa-calculator text-muted"></i>
-                                </button>
-                            </div>
-                        </div>
-                        <div class="col-6">
-                            <label class="form-label" data-translate="profit">Прибыль ($)</label>
-                            <input type="number" class="form-control" id="profit" step="0.01" placeholder="0.00" oninput="calcMetrics()">
-                        </div>
-                        <div class="col-6">
-                            <label class="form-label" data-translate="loss">Убыток ($)</label>
-                            <input type="number" class="form-control" id="loss" step="0.01" placeholder="0.00" oninput="calcMetrics()">
-                        </div>
-                        <div class="col-12">
-                            <label class="form-label" data-translate="result">Итог (%)</label>
-                            <input type="number" class="form-control" id="result" step="0.01" placeholder="-1.5 / 3.2" required>
-                        </div>
-                        <div class="col-12">
-                            <div class="d-flex justify-content-between">
-                                <label class="form-label" data-translate="tagsTitle">Теги</label>
-                                <small class="text-muted" style="font-size: 0.7rem;" data-translate="tagsHint">Клик - выбор, Крестик - удаление</small>
-                            </div>
-                            <div class="d-flex flex-wrap gap-2 mb-2" id="tagSelectionContainer"></div>
-                            <div class="input-group input-group-sm" style="max-width: 200px;">
-                                <input type="text" class="form-control" id="newTagInput" placeholder="New tag...">
-                                <button class="btn btn-outline-secondary" type="button" onclick="addNewTag()">+</button>
-                            </div>
-                        </div>
-                        <div class="col-12">
-                            <label class="form-label" data-translate="notes">Сетап / Заметки</label>
-                            <textarea class="form-control mb-3" id="setup" rows="2" placeholder="..."></textarea>
-                            <div class="drop-zone" id="dropZone" onclick="document.getElementById('imageInput').click()">
-                                <i class="fas fa-cloud-upload-alt"></i>
-                                <p data-translate="dropHint">Нажми или перетащи скриншот сюда</p>
-                                <input type="file" id="imageInput" accept="image/*" multiple style="display: none;" onchange="handleImageSelect(event)">
-                            </div>
-                            <div id="imagePreviewContainer" class="image-preview-container"></div>
-                        </div>
-                        <div class="col-12 mt-4">
-                             <button type="submit" class="btn btn-primary-custom w-100" id="submitBtn">
-                                <i class="fas fa-save me-2"></i> <span data-translate="saveBtn">Сохранить сделку</span>
-                             </button>
-                             <button type="button" class="btn btn-secondary w-100 mt-2" id="cancelBtn" onclick="cancelEdit()" style="display:none" data-translate="cancelBtn">Отмена</button>
-                        </div>
-                    </div>
-                </form>
-            </div>
+          </div>
+          <div class="w-full h-2 rounded-full bg-white/5 overflow-hidden">
+            <div id="riskBar" class="h-full rounded-full transition-all duration-300 bg-emerald-500" style="width: 0%"></div>
+          </div>
+          <div class="flex items-center justify-between text-[11px] text-slate-500 mt-2">
+            <span id="riskDepositLabel" class="font-mono privacy-val">Депозит: $10,000</span>
+            <span id="riskPctUsed" class="font-mono">0% лимита</span>
+          </div>
         </div>
 
-        <div id="viewSection" class="fade-in" style="display: none;">
-            <div class="d-flex justify-content-between align-items-center mb-3">
-                <h3 class="mb-0" data-translate="historyTitle">История</h3>
+        <!-- Streaks & Anti-Tilt Panel -->
+        <div id="streakCard" class="mvp-card p-5 lg:col-span-7 flex flex-col justify-between">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <div class="flex items-center gap-2">
+              <i data-lucide="flame" class="w-4 h-4 text-[#d4af37]"></i>
+              <span class="text-[11px] uppercase tracking-[0.16em] text-slate-400 font-semibold" data-i18n="streaksTitle">Стрики и Анти-Тильт</span>
             </div>
-            <div class="table-responsive">
-                <table class="table table-hover">
-                    <thead>
-                        <tr>
-                            <th data-translate="tableDate">Дата</th>
-                            <th data-translate="tablePair">Пара</th>
-                            <th data-translate="tablePos">Поз.</th>
-                            <th class="text-end">P&L ($)</th>
-                            <th class="text-end">%</th>
-                            <th class="text-center" data-translate="tableAct">Действия</th>
-                        </tr>
-                    </thead>
-                    <tbody id="tradesBody"></tbody>
-                </table>
+            <div id="rankMiniPill" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[rgba(212,175,55,0.12)] text-[#f3d98b] border border-[rgba(212,175,55,0.3)] cursor-pointer" onclick="switchTab('profile')">
+              LVL 1 · Наблюдатель
             </div>
-            <div class="text-center mt-2">
-                <small class="text-muted" style="font-size: 0.7rem;">
-                    <i class="fas fa-arrows-alt-h"></i> <span data-translate="scrollHint">Свайп для просмотра таблицы</span>
-                </small>
+          </div>
+
+          <div class="grid grid-cols-3 gap-3">
+            <div class="rounded-xl bg-white/[0.025] border border-white/5 p-3">
+              <div class="text-[10px] uppercase tracking-wider text-slate-400" data-i18n="currentStreak">Текущая серия</div>
+              <div id="currentStreakVal" class="font-mono text-lg sm:text-xl font-bold mt-1 text-slate-100">0</div>
             </div>
+            <div class="rounded-xl bg-white/[0.025] border border-white/5 p-3">
+              <div class="text-[10px] uppercase tracking-wider text-slate-400" data-i18n="bestWinStreak">Рекорд побед</div>
+              <div id="bestWinStreakVal" class="font-mono text-lg sm:text-xl font-bold mt-1 text-emerald-400">0</div>
+            </div>
+            <div class="rounded-xl bg-white/[0.025] border border-white/5 p-3">
+              <div class="text-[10px] uppercase tracking-wider text-slate-400" data-i18n="disciplineScore">Дисциплина</div>
+              <div id="disciplinePctVal" class="font-mono text-lg sm:text-xl font-bold mt-1 text-[#f3d98b]">100%</div>
+            </div>
+          </div>
+
+          <!-- Red Folder Anti-Tilt Warning -->
+          <div id="antiTiltAlert" class="hidden mt-3 rounded-xl red-folder-card px-3.5 py-2.5 flex items-center gap-3">
+            <div class="w-1.5 h-8 rounded-full bg-red-500 red-folder-bar shrink-0"></div>
+            <div class="text-xs text-red-100">
+              <span class="font-bold text-[#f3d98b] uppercase tracking-wider" data-i18n="antiTiltPrefix">КРАСНАЯ ПАПКА · АНТИ-ТИЛЬТ:</span>
+              <span id="antiTiltMsg" class="ml-1"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6 Pro KPI Cards -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+        <div class="mvp-card p-4">
+          <div class="text-[10px] uppercase tracking-wider text-slate-400" data-i18n="kpiNet">Чистая прибыль</div>
+          <div id="kpiNetVal" class="font-mono text-xl font-bold mt-1.5 privacy-val">$0</div>
+          <div id="kpiNetSub" class="font-mono text-[11px] text-slate-400 mt-0.5">0.0%</div>
+        </div>
+        <div class="mvp-card p-4">
+          <div class="text-[10px] uppercase tracking-wider text-slate-400" data-i18n="kpiWR">Винрейт</div>
+          <div id="kpiWRVal" class="font-mono text-xl font-bold mt-1.5 text-[#f3d98b]">0%</div>
+          <div id="kpiWRSub" class="font-mono text-[11px] text-slate-400 mt-0.5">0W / 0L</div>
+        </div>
+        <div class="mvp-card p-4">
+          <div class="text-[10px] uppercase tracking-wider text-slate-400" data-i18n="kpiPF">Профит-фактор</div>
+          <div id="kpiPFVal" class="font-mono text-xl font-bold mt-1.5 text-slate-100">0.00</div>
+          <div id="kpiPFSub" class="font-mono text-[11px] text-slate-400 mt-0.5">Сделок: 0</div>
+        </div>
+        <div class="mvp-card p-4">
+          <div class="text-[10px] uppercase tracking-wider text-slate-400" data-i18n="kpiExp">Мат. ожидание</div>
+          <div id="kpiExpVal" class="font-mono text-xl font-bold mt-1.5 text-emerald-400">0.00R</div>
+          <div id="kpiExpSub" class="font-mono text-[11px] text-slate-400 mt-0.5 privacy-val">$0 / сд.</div>
+        </div>
+        <div class="mvp-card p-4">
+          <div class="text-[10px] uppercase tracking-wider text-slate-400" data-i18n="kpiDD">Макс. просадка</div>
+          <div id="kpiDDVal" class="font-mono text-xl font-bold mt-1.5 text-red-400 privacy-val">$0</div>
+          <div id="kpiDDSub" class="font-mono text-[11px] text-slate-400 mt-0.5">0.0R</div>
+        </div>
+        <div class="mvp-card p-4">
+          <div class="text-[10px] uppercase tracking-wider text-slate-400" data-i18n="kpiRR">Средний R:R</div>
+          <div id="kpiRRVal" class="font-mono text-xl font-bold mt-1.5 text-slate-100">1:0.0</div>
+          <div id="kpiRRSub" class="font-mono text-[11px] text-slate-400 mt-0.5 privacy-val">$0 / $0</div>
+        </div>
+      </div>
+
+      <!-- Main Visual Row: Equity Curve + Trader DNA Radar -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="mvp-card p-5 lg:col-span-8">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h3 class="font-display text-sm font-bold tracking-wider uppercase text-slate-100" data-i18n="equityTitle">Кривая капитала</h3>
+              <p class="text-[11px] text-slate-400 mt-0.5" data-i18n="equitySub">Динамика баланса + симуляция без сделок с ошибками</p>
+            </div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <button id="cleanCurveToggle" class="btn-ghost px-2.5 py-1.5 rounded-lg text-[11px] font-medium flex items-center gap-1.5 active" onclick="toggleCleanCurve()">
+                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                <span data-i18n="withoutMistakes">Без ошибок</span>
+              </button>
+              <div class="flex bg-[#0a0c11] rounded-lg p-0.5 border border-white/10 font-mono text-[11px]">
+                <button class="eq-mode-btn px-2.5 py-1 rounded-md bg-[rgba(212,175,55,0.2)] text-[#f3d98b]" data-mode="usd" onclick="setEquityMode('usd')">$</button>
+                <button class="eq-mode-btn px-2.5 py-1 rounded-md text-slate-400 hover:text-white" data-mode="r" onclick="setEquityMode('r')">R</button>
+                <button class="eq-mode-btn px-2.5 py-1 rounded-md text-slate-400 hover:text-white" data-mode="pct" onclick="setEquityMode('pct')">%</button>
+              </div>
+            </div>
+          </div>
+          <div class="relative h-64 sm:h-72 w-full">
+            <canvas id="equityChart"></canvas>
+          </div>
         </div>
 
-        <div id="statsSection" class="fade-in" style="display: none;">
-             <div class="card mb-4" id="riskWidgetCard">
-                <div class="d-flex justify-content-between align-items-start mb-2">
-                    <div>
-                        <h6 class="text-uppercase text-muted mb-1" style="font-size: 0.75rem;" data-translate="riskWidgetTitle">Дневной риск</h6>
-                        <h3 class="mb-0 font-mono privacy-blur" id="riskWidgetCurrent">0$</h3>
-                    </div>
-                    <button class="btn btn-icon btn-sm" onclick="openRiskSettings()"><i class="fas fa-cog"></i></button>
-                </div>
-                
-                <div class="progress progress-custom mb-2">
-                    <div class="progress-bar" id="riskProgressBar" role="progressbar" style="width: 0%"></div>
-                </div>
-                
-                <div class="d-flex justify-content-between align-items-center">
-                    <small class="text-muted privacy-blur" id="riskWidgetLimit">Limit: -</small>
-                    <span class="badge bg-secondary" id="riskWidgetStatus">SAFE</span>
-                </div>
+        <div class="mvp-card-gold p-5 lg:col-span-4 flex flex-col justify-between">
+          <div class="flex items-center justify-between mb-2">
+            <div>
+              <h3 class="font-display text-sm font-bold tracking-wider uppercase text-gold-gradient" data-i18n="radarTitle">ДНК Трейдера</h3>
+              <p class="text-[11px] text-slate-400 mt-0.5" data-i18n="radarSub">Баланс твоих 5 ключевых навыков</p>
             </div>
-
-            <div class="card mb-4">
-                <div class="d-flex justify-content-between align-items-center cursor-pointer" data-bs-toggle="collapse" data-bs-target="#tagsCollapse" aria-expanded="false">
-                    <h5 class="mb-0" data-translate="tagsAnalysisTitle">Эффективность Тегов</h5>
-                    <i class="fas fa-chevron-down transition-icon"></i>
-                </div>
-                
-                <div id="tagsCollapse" class="collapse">
-                    <div class="mt-3" id="tagsStatsContainer">
-                         <div class="d-flex flex-column gap-2"></div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="card mb-4">
-                <div class="d-flex justify-content-between align-items-center cursor-pointer" data-bs-toggle="collapse" data-bs-target="#timeCollapse" aria-expanded="false">
-                    <h5 class="mb-0" data-translate="timeAnalysisTitle">Прибыль по времени</h5>
-                    <i class="fas fa-chevron-down transition-icon"></i>
-                </div>
-                
-                <div id="timeCollapse" class="collapse">
-                    <div class="mt-3" style="position: relative; height: 200px; width: 100%;">
-                         <canvas id="timeChart"></canvas>
-                    </div>
-                    <div class="text-center mt-2">
-                        <small class="text-muted" style="font-size: 0.7rem;">UTC Timezone based on your device</small>
-                    </div>
-                </div>
-            </div>
-
-            <div class="card mb-4">
-                <div class="d-flex justify-content-between align-items-center mb-3">
-                    <button class="btn btn-icon btn-sm" onclick="changeMonth(-1)"><i class="fas fa-chevron-left"></i></button>
-                    <h5 class="mb-0 text-uppercase font-mono" id="calendarMonthLabel">Month 2024</h5>
-                    <button class="btn btn-icon btn-sm" onclick="changeMonth(1)"><i class="fas fa-chevron-right"></i></button>
-                </div>
-                <div class="calendar-header-row mb-2" id="calendarHeader"></div>
-                <div class="calendar-grid" id="calendarGrid"></div>
-            </div>
-
-             <div class="card mb-4">
-                <h4 class="mb-3" data-translate="equityTitle">Кривая капитала</h4>
-                <div style="position: relative; height: 300px; width: 100%;">
-                    <canvas id="equityChart"></canvas>
-                </div>
-            </div>
-
-            <div class="row g-3 mb-4">
-                <div class="col-6 col-md-3">
-                    <div class="stat-box tilt-card" data-tilt data-tilt-max="15" data-tilt-speed="400" data-tilt-glare data-tilt-max-glare="0.2">
-                        <div class="stat-label" data-translate="statTotal">Всего сделок</div>
-                        <div class="stat-value font-mono" id="totalTrades">0</div>
-                    </div>
-                </div>
-                <div class="col-6 col-md-3">
-                    <div class="stat-box tilt-card" data-tilt data-tilt-max="15" data-tilt-speed="400" data-tilt-glare data-tilt-max-glare="0.2">
-                        <div class="stat-label" data-translate="statWinrate">Винрейт</div>
-                        <div class="stat-value text-primary font-mono" id="winRate">0%</div>
-                    </div>
-                </div>
-                <div class="col-6 col-md-3">
-                    <div class="stat-box tilt-card" data-tilt data-tilt-max="15" data-tilt-speed="400" data-tilt-glare data-tilt-max-glare="0.2">
-                        <div class="stat-label" data-translate="statNet">Чистая прибыль</div>
-                        <div class="stat-value font-mono privacy-target" id="totalNetProfit">0$</div>
-                    </div>
-                </div>
-                <div class="col-6 col-md-3">
-                    <div class="stat-box tilt-card" data-tilt data-tilt-max="15" data-tilt-speed="400" data-tilt-glare data-tilt-max-glare="0.2">
-                        <div class="stat-label" data-translate="statFactor">Профит фактор</div>
-                        <div class="stat-value font-mono" id="profitFactor">0</div>
-                    </div>
-                </div>
-            </div>
-            <h4 class="mb-3" data-translate="achievementsTitle">Достижения</h4>
-            <div class="row g-3" id="achievementsGrid"></div>
+            <span id="mvpOverallScore" class="font-mono text-lg font-bold text-[#f3d98b]">0/100</span>
+          </div>
+          <div class="relative h-60 sm:h-64 w-full">
+            <canvas id="radarChart"></canvas>
+          </div>
         </div>
+      </div>
+
+      <!-- Diagnostic Bento Row -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="mvp-card p-5 lg:col-span-5 flex flex-col gap-4">
+          <div class="rounded-xl red-folder-card p-4">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[10px] font-display font-bold tracking-[0.18em] uppercase text-[#f3d98b]" data-i18n="costOfMistakes">Цена твоих ошибок</span>
+              <span id="mistakeTradesCount" class="text-[11px] font-mono text-red-200/80">0 сд.</span>
+            </div>
+            <div class="flex items-baseline justify-between mt-2 gap-2">
+              <div id="mistakeCostVal" class="font-mono text-2xl font-bold text-red-300 privacy-val">$0</div>
+              <div id="mistakeTopLeak" class="text-xs text-red-200/90 text-right"></div>
+            </div>
+            <p id="mistakeHypoNote" class="text-[11px] text-red-200/75 mt-2"></p>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-2.5">
+              <h4 class="text-xs font-display font-bold uppercase tracking-wider text-slate-300" data-i18n="tagsPerfTitle">Эффективность тегов</h4>
+              <div class="flex gap-1 text-[10px]">
+                <button class="tag-filter-tab px-2 py-0.5 rounded bg-[rgba(212,175,55,0.2)] text-[#f3d98b]" data-cat="all" onclick="setTagStatsFilter('all')" data-i18n="tagTabAll">Все</button>
+                <button class="tag-filter-tab px-2 py-0.5 rounded text-slate-400 hover:text-white" data-cat="setup" onclick="setTagStatsFilter('setup')" data-i18n="tagTabSetups">Сетапы</button>
+                <button class="tag-filter-tab px-2 py-0.5 rounded text-slate-400 hover:text-white" data-cat="mistake" onclick="setTagStatsFilter('mistake')" data-i18n="tagTabMistakes">Ошибки</button>
+              </div>
+            </div>
+            <div id="tagsStatsList" class="space-y-2 max-h-56 overflow-y-auto pr-1"></div>
+          </div>
+        </div>
+
+        <div class="mvp-card p-5 lg:col-span-7 flex flex-col justify-between gap-4">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <h4 class="text-xs font-display font-bold uppercase tracking-wider text-slate-200" id="breakdownChartTitle">Прибыль по торговым сессиям</h4>
+              <div class="flex bg-[#0a0c11] rounded-lg p-0.5 border border-white/10 text-[11px]">
+                <button class="bd-mode-btn px-2.5 py-1 rounded-md bg-[rgba(212,175,55,0.2)] text-[#f3d98b]" data-mode="sessions" onclick="setBreakdownMode('sessions')" data-i18n="btnSessions">Сессии</button>
+                <button class="bd-mode-btn px-2.5 py-1 rounded-md text-slate-400 hover:text-white" data-mode="weekdays" onclick="setBreakdownMode('weekdays')" data-i18n="btnWeekdays">Дни недели</button>
+              </div>
+            </div>
+            <div class="relative h-48 w-full">
+              <canvas id="breakdownChart"></canvas>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3 border-t border-white/5">
+            <div>
+              <div class="text-[10px] uppercase tracking-wider text-slate-400 mb-2">Long vs Short</div>
+              <div id="directionStats" class="space-y-2"></div>
+            </div>
+            <div>
+              <div class="text-[10px] uppercase tracking-wider text-slate-400 mb-2" data-i18n="topPairsTitle">Топ инструменты</div>
+              <div id="pairsStats" class="space-y-1.5 max-h-28 overflow-y-auto pr-1"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Monthly P&L Calendar -->
+      <div class="mvp-card p-5">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h3 class="font-display text-sm font-bold tracking-wider uppercase text-slate-100" data-i18n="calendarTitle">Календарь P&L</h3>
+            <p class="text-[11px] text-slate-400 mt-0.5" data-i18n="calendarSub">Нажми на любой день, чтобы разобрать сделки</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button class="btn-ghost w-8 h-8 rounded-lg flex items-center justify-center" onclick="changeMonth(-1)">
+              <i data-lucide="chevron-left" class="w-4 h-4"></i>
+            </button>
+            <span id="calendarMonthLabel" class="font-mono text-xs sm:text-sm font-bold uppercase text-[#f3d98b] min-w-[130px] text-center"></span>
+            <button class="btn-ghost w-8 h-8 rounded-lg flex items-center justify-center" onclick="changeMonth(1)">
+              <i data-lucide="chevron-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+        <div id="calendarWeekdays" class="grid grid-cols-7 gap-1.5 sm:gap-2 text-center text-[11px] font-semibold text-slate-500 uppercase mb-2"></div>
+        <div id="calendarGrid" class="grid grid-cols-7 gap-1.5 sm:gap-2"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: NEW / EDIT TRADE ==================== -->
+    <section id="view-input" class="hidden fade-view max-w-3xl mx-auto">
+      <div class="mvp-card p-5 sm:p-7">
+        <div class="flex items-center justify-between gap-2 mb-5">
+          <div>
+            <h2 id="formHeading" class="font-display text-lg font-bold tracking-wide text-gold-gradient uppercase" data-i18n="newTradeTitle">Новая сделка</h2>
+            <p class="text-xs text-slate-400 mt-0.5" data-i18n="newTradeSub">Зафиксируй вход, риск и психологию сразу после закрытия</p>
+          </div>
+          <span id="rrPreviewBadge" class="opacity-0 transition-opacity px-3 py-1.5 rounded-lg font-mono text-xs font-bold border border-[rgba(212,175,55,0.4)] bg-[rgba(212,175,55,0.12)] text-[#f3d98b]">R:R 1:3.0</span>
+        </div>
+
+        <form id="tradeForm" onsubmit="saveTrade(event)" class="space-y-5">
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label class="text-xs font-semibold text-slate-300 uppercase tracking-wider" data-i18n="pairLabel">Инструмент</label>
+              <button type="button" class="text-[11px] text-[#d4af37] hover:underline flex items-center gap-1" onclick="openModal('addCoinModal')">
+                <i data-lucide="plus" class="w-3 h-3"></i>
+                <span data-i18n="addPairBtn">Добавить пару</span>
+              </button>
+            </div>
+            <div id="quickPairChips" class="flex flex-wrap gap-1.5 mb-2"></div>
+            <select id="coin" class="mvp-input font-mono" required onchange="syncQuickPairHighlight()"></select>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5" data-i18n="dirLabel">Направление</label>
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" id="btnDirLong" class="py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider border border-emerald-500/50 bg-emerald-500/15 text-emerald-300 transition-all" onclick="setDirection('Long')">Long ▲</button>
+                <button type="button" id="btnDirShort" class="py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider border border-white/10 bg-white/[0.02] text-slate-400 transition-all" onclick="setDirection('Short')">Short ▼</button>
+              </div>
+              <input type="hidden" id="position" value="Long">
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label class="text-xs font-semibold text-slate-300 uppercase tracking-wider" data-i18n="dateLabel">Дата и время</label>
+                <button type="button" class="text-[11px] text-[#d4af37] hover:underline" onclick="setNowDateTime()" data-i18n="nowBtn">Сейчас</button>
+              </div>
+              <input type="datetime-local" id="open_date" class="mvp-input font-mono" required>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-[#0a0c11]/80 border border-white/5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-slate-300 uppercase tracking-wider" data-i18n="riskBlockTitle">Риск и результат</span>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-[11px] text-slate-500" data-i18n="quickRiskLabel">Быстрый риск:</span>
+                <button type="button" class="px-2 py-0.5 rounded bg-white/5 hover:bg-[rgba(212,175,55,0.2)] text-[11px] font-mono text-[#f3d98b]" onclick="applyQuickRiskPct(0.5)">0.5%</button>
+                <button type="button" class="px-2 py-0.5 rounded bg-white/5 hover:bg-[rgba(212,175,55,0.2)] text-[11px] font-mono text-[#f3d98b]" onclick="applyQuickRiskPct(1)">1%</button>
+                <button type="button" class="px-2 py-0.5 rounded bg-white/5 hover:bg-[rgba(212,175,55,0.2)] text-[11px] font-mono text-[#f3d98b]" onclick="applyQuickRiskPct(1.5)">1.5%</button>
+                <button type="button" class="px-2 py-0.5 rounded bg-white/5 hover:bg-[rgba(212,175,55,0.2)] text-[11px] font-mono text-[#f3d98b]" onclick="applyQuickRiskPct(2)">2%</button>
+                <button type="button" class="btn-ghost px-2 py-0.5 rounded text-[11px] flex items-center gap-1" onclick="openCalcModal()">
+                  <i data-lucide="calculator" class="w-3 h-3"></i>
+                  <span data-i18n="calcShort">Депозит</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1" data-i18n="riskLabel">Риск ($)</label>
+                <input type="number" id="risk" step="0.01" min="0" placeholder="100" class="mvp-input font-mono" oninput="calcFormMetrics()">
+              </div>
+              <div>
+                <label class="block text-[11px] text-emerald-400/90 mb-1" data-i18n="profitLabel">Прибыль ($)</label>
+                <input type="number" id="profit" step="0.01" min="0" placeholder="0.00" class="mvp-input font-mono" oninput="onProfitInput()">
+              </div>
+              <div>
+                <label class="block text-[11px] text-red-400/90 mb-1" data-i18n="lossLabel">Убыток ($)</label>
+                <input type="number" id="loss" step="0.01" min="0" placeholder="0.00" class="mvp-input font-mono" oninput="onLossInput()">
+              </div>
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1" data-i18n="resultPctLabel">Итог (%)</label>
+                <input type="number" id="result" step="0.01" placeholder="+2.5 / -1.0" class="mvp-input font-mono" required>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="p-4 rounded-xl bg-white/[0.02] border border-[rgba(212,175,55,0.16)]">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-semibold text-[#f3d98b] uppercase tracking-wider" data-i18n="setupTagsTitle">Сетап / Причина входа</span>
+              </div>
+              <div id="setupTagContainer" class="flex flex-wrap gap-1.5 mb-2.5"></div>
+              <div class="flex gap-1.5">
+                <input type="text" id="newSetupTag" class="mvp-input py-1.5 text-xs" data-i18n-placeholder="newSetupPlaceholder" placeholder="Новый сетап (напр. M5 FVG)...">
+                <button type="button" class="btn-ghost px-3 rounded-lg text-xs font-bold" onclick="addTag('setup')">+</button>
+              </div>
+            </div>
+
+            <div class="p-4 rounded-xl bg-red-950/15 border border-red-500/20">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-semibold text-red-300 uppercase tracking-wider" data-i18n="mistakeTagsTitle">Ошибки / Психология</span>
+              </div>
+              <div id="mistakeTagContainer" class="flex flex-wrap gap-1.5 mb-2.5"></div>
+              <div class="flex gap-1.5">
+                <input type="text" id="newMistakeTag" class="mvp-input py-1.5 text-xs" data-i18n-placeholder="newMistakePlaceholder" placeholder="Новая ошибка (напр. Тильт)...">
+                <button type="button" class="btn-ghost px-3 rounded-lg text-xs font-bold" onclick="addTag('mistake')">+</button>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5" data-i18n="notesLabel">Разбор сделки / Заметки</label>
+            <textarea id="setup" rows="3" class="mvp-input" data-i18n-placeholder="notesPlaceholder" placeholder="Контекст H1, точка входа M5, эмоции во время удержания..."></textarea>
+
+            <div id="dropZone" class="drop-zone mt-3 p-5 text-center cursor-pointer" onclick="document.getElementById('imageInput').click()">
+              <i data-lucide="image-plus" class="w-6 h-6 text-[#d4af37] mx-auto mb-1.5"></i>
+              <p class="text-xs text-slate-400" data-i18n="dropHint">Нажми или перетащи до 3 скриншотов графика</p>
+              <input type="file" id="imageInput" accept="image/*" multiple class="hidden" onchange="handleImageSelect(event)">
+            </div>
+            <div id="imagePreviewContainer" class="flex flex-wrap gap-2.5 mt-3"></div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-2.5 pt-2">
+            <button type="submit" id="submitBtn" class="btn-gold flex-1 py-3 rounded-xl text-sm uppercase tracking-wider flex items-center justify-center gap-2">
+              <i data-lucide="save" class="w-4 h-4"></i>
+              <span id="submitBtnText" data-i18n="saveTradeBtn">Сохранить сделку</span>
+            </button>
+            <button type="button" id="cancelEditBtn" class="hidden btn-ghost px-5 py-3 rounded-xl text-sm font-semibold" onclick="cancelEdit()" data-i18n="cancelBtn">Отмена</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: JOURNAL HISTORY ==================== -->
+    <section id="view-journal" class="hidden fade-view space-y-4">
+      <div class="mvp-card p-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+          <div class="relative lg:col-span-2">
+            <input type="text" id="filterSearch" class="mvp-input pl-9 text-xs" data-i18n-placeholder="searchPlaceholder" placeholder="Поиск по паре, заметке, тегу..." oninput="renderJournalTable()">
+            <i data-lucide="search" class="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          </div>
+          <select id="filterPair" class="mvp-input text-xs font-mono" onchange="renderJournalTable()"></select>
+          <select id="filterOutcome" class="mvp-input text-xs" onchange="renderJournalTable()">
+            <option value="ALL" data-i18n="optAllOutcomes">Все исходы</option>
+            <option value="WIN" data-i18n="optWinOnly">Только Win</option>
+            <option value="LOSS" data-i18n="optLossOnly">Только Loss</option>
+            <option value="MISTAKE" data-i18n="optWithMistakes">С ошибками</option>
+          </select>
+          <select id="filterDir" class="mvp-input text-xs" onchange="renderJournalTable()">
+            <option value="ALL" data-i18n="optAllDir">Long & Short</option>
+            <option value="Long" data-i18n="optLongOnly">Только Long</option>
+            <option value="Short" data-i18n="optShortOnly">Только Short</option>
+          </select>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 mt-3 pt-3 border-t border-white/5 text-xs">
+          <span id="filterSummary" class="font-mono text-slate-400"></span>
+          <button class="text-[#d4af37] hover:underline font-medium" onclick="resetFilters()" data-i18n="resetFilters">Сбросить фильтры</button>
+        </div>
+      </div>
+
+      <div class="mvp-card overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-white/10 bg-white/[0.02] text-[10px] font-display uppercase tracking-wider text-slate-400">
+                <th class="py-3.5 px-4" data-i18n="thDateSession">Дата / Сессия</th>
+                <th class="py-3.5 px-4" data-i18n="thPairTags">Пара и теги</th>
+                <th class="py-3.5 px-3 text-center" data-i18n="thPos">Поз.</th>
+                <th class="py-3.5 px-4 text-right">P&L / R</th>
+                <th class="py-3.5 px-3 text-right">%</th>
+                <th class="py-3.5 px-4 text-center" data-i18n="thActions">Действия</th>
+              </tr>
+            </thead>
+            <tbody id="journalTableBody" class="divide-y divide-white/5 text-sm"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: MVP PROFILE & DIGEST ==================== -->
+    <section id="view-profile" class="hidden fade-view space-y-5">
+      <div class="mvp-card-gold p-6 sm:p-7">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-5">
+          <div class="flex items-center gap-4">
+            <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#2a2312] to-[#0c0e13] border border-[#d4af37]/60 flex items-center justify-center shadow-[0_0_24px_rgba(212,175,55,0.25)] shrink-0">
+              <i id="rankIcon" data-lucide="shield-check" class="w-8 h-8 text-[#f3d98b]"></i>
+            </div>
+            <div>
+              <div class="text-[11px] font-mono tracking-[0.22em] uppercase text-[#d4af37]" id="rankLevelLabel">УРОВЕНЬ 1 · РАНГ ДИСЦИПЛИНЫ</div>
+              <h2 id="rankTitle" class="font-display text-2xl sm:text-3xl font-extrabold text-gold-gradient mt-0.5">Наблюдатель</h2>
+              <p id="rankSubtitle" class="text-xs text-slate-400 mt-1" data-i18n="rankSubtitle">XP начисляется за дисциплину, разбор сетапов и сделки без ошибок.</p>
+            </div>
+          </div>
+          <div class="md:text-right">
+            <div id="rankXPVal" class="font-mono text-2xl font-bold text-[#f3d98b]">0 XP</div>
+            <div id="rankNextLabel" class="text-xs text-slate-400 mt-0.5"></div>
+          </div>
+        </div>
+
+        <div class="mt-5">
+          <div class="w-full h-2.5 rounded-full bg-black/60 border border-[rgba(212,175,55,0.2)] overflow-hidden">
+            <div id="rankProgressBar" class="h-full rounded-full transition-all duration-500" style="width: 10%; background: linear-gradient(90deg, #9a7221, #d4af37, #fbf0c4);"></div>
+          </div>
+          <div class="flex flex-wrap gap-3 mt-3 text-[11px] text-slate-400">
+            <span data-i18n="xpRule1">• +25 XP за запись</span>
+            <span data-i18n="xpRule2">• +15 XP за заметку/скрин</span>
+            <span data-i18n="xpRule3">• +20 XP за сделку без ошибок</span>
+            <span data-i18n="xpRule4">• +30 XP за RR ≥ 2R</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="mvp-card p-5 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h3 class="font-display text-sm font-bold tracking-wider uppercase text-slate-100" data-i18n="digestTitle">Итоги периода</h3>
+            <p class="text-[11px] text-slate-400 mt-0.5" data-i18n="digestSub">Короткий разбор твоей торговли за выбранное окно</p>
+          </div>
+          <div class="flex bg-[#0a0c11] rounded-lg p-0.5 border border-white/10 text-xs">
+            <button class="digest-btn px-3 py-1 rounded-md text-slate-400 hover:text-white" data-days="7" onclick="setDigestWindow(7)" data-i18n="win7d">7 дней</button>
+            <button class="digest-btn px-3 py-1 rounded-md bg-[rgba(212,175,55,0.2)] text-[#f3d98b]" data-days="30" onclick="setDigestWindow(30)" data-i18n="win30d">30 дней</button>
+            <button class="digest-btn px-3 py-1 rounded-md text-slate-400 hover:text-white" data-days="0" onclick="setDigestWindow(0)" data-i18n="winAll">Всё время</button>
+          </div>
+        </div>
+        <div id="digestGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+      </div>
+
+      <div>
+        <h3 class="font-display text-sm font-bold tracking-wider uppercase text-slate-200 mb-3" data-i18n="achievementsTitle">Достижения M.V.P.</h3>
+        <div id="achievementsGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- Add Pair Modal -->
+  <div id="addCoinModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('addCoinModal')">
+    <div class="mvp-card w-full max-w-sm p-5">
+      <div class="flex items-center justify-between mb-3">
+        <h4 class="font-display text-sm font-bold uppercase tracking-wider text-[#f3d98b]" data-i18n="modalAddPairTitle">Добавить инструмент</h4>
+        <button class="text-slate-400 hover:text-white" onclick="closeModal('addCoinModal')"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <p class="text-xs text-slate-400 mb-3" data-i18n="modalAddPairDesc">Например: XAUUSD, EURAUD, GBPJPY, SOL/USDT, NAS100</p>
+      <input type="text" id="newCoinInput" class="mvp-input font-mono uppercase mb-3" placeholder="XAUUSD">
+      <button class="btn-gold w-full py-2.5 rounded-xl text-xs uppercase tracking-wider" onclick="saveCustomCoin()" data-i18n="addBtn">Добавить</button>
     </div>
+  </div>
 
-    <nav class="navbar">
-        <div class="container d-flex justify-content-around">
-            <a href="#" class="nav-link-custom active" onclick="showSection('main', this)">
-                <i class="fas fa-plus-circle"></i> <span data-translate="navInput">Ввод</span>
-            </a>
-            <a href="#" class="nav-link-custom" onclick="showSection('view', this)">
-                <i class="fas fa-list"></i> <span data-translate="navJournal">Журнал</span>
-            </a>
-            <a href="#" class="nav-link-custom" onclick="showSection('stats', this)">
-                <i class="fas fa-chart-pie"></i> <span data-translate="navAnalysis">Анализ</span>
-            </a>
+  <!-- Risk Settings Modal -->
+  <div id="riskModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('riskModal')">
+    <div class="mvp-card w-full max-w-sm p-5">
+      <div class="flex items-center justify-between mb-3">
+        <h4 class="font-display text-sm font-bold uppercase tracking-wider text-[#f3d98b]" data-i18n="modalRiskTitle">Настройка риска и депозита</h4>
+        <button class="text-slate-400 hover:text-white" onclick="closeModal('riskModal')"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs text-slate-400 mb-1" data-i18n="modalDepositLabel">Текущий депозит ($)</label>
+          <input type="number" id="settingsDepositInput" class="mvp-input font-mono" placeholder="10000">
         </div>
-    </nav>
-
-    <div class="modal fade" id="addCoinModal" tabindex="-1">
-        <div class="modal-dialog modal-dialog-centered modal-sm">
-            <div class="modal-content modal-content-dark">
-                <div class="modal-header border-bottom-0 pb-0">
-                    <h5 class="modal-title" data-translate="addCoinTitle">Добавить пару</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                </div>
-                <div class="modal-body">
-                    <p class="text-muted small mb-3" data-translate="addCoinDesc">Введи название торговой пары (например, APT/USDT).</p>
-                    <input type="text" class="form-control mb-3 text-uppercase font-mono" id="newCoinInput" placeholder="BTC/USDT" autofocus>
-                    <button type="button" class="btn btn-primary-custom w-100" onclick="saveCustomCoin()">
-                        <i class="fas fa-plus me-1"></i> <span data-translate="addBtn">Добавить</span>
-                    </button>
-                </div>
-            </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1" data-i18n="modalDailyLimitLabel">Дневной лимит убытка ($)</label>
+          <input type="number" id="settingsDailyLimitInput" class="mvp-input font-mono" placeholder="300">
+          <p class="text-[11px] text-slate-500 mt-1" data-i18n="modalRiskHint">При достижении лимита карточка перейдёт в красный режим «КРАСНАЯ ПАПКА».</p>
         </div>
+        <button class="btn-gold w-full py-2.5 rounded-xl text-xs uppercase tracking-wider" onclick="saveRiskSettings()" data-i18n="saveBtn">Сохранить</button>
+      </div>
     </div>
+  </div>
 
-    <div class="modal fade" id="imageModal" tabindex="-1"><div class="modal-dialog modal-lg modal-dialog-centered"><div class="modal-content modal-content-dark"><div class="modal-header"><h5 class="modal-title">Скриншот</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body text-center"><img id="modalImageFull" src="" class="img-fluid rounded"></div></div></div></div>
-    <div class="modal fade" id="achievementModal" tabindex="-1"><div class="modal-dialog modal-sm modal-dialog-centered"><div class="modal-content modal-content-dark text-center p-3"><div class="modal-body"><i id="achieveModalIcon" class="fas fa-crown fa-3x text-warning mb-3"></i><h5 id="achieveModalTitle" class="fw-bold mb-2"></h5><p id="achieveModalDesc" class="text-muted small mb-0"></p></div><div class="modal-footer border-0 p-0 justify-content-center"><button type="button" class="btn btn-sm btn-secondary w-100 mt-3" data-bs-dismiss="modal">Закрыть</button></div></div></div></div>
-    <div class="modal fade" id="calcModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content modal-content-dark"><div class="modal-header"><h5 class="modal-title"><i class="fas fa-calculator text-primary me-2"></i> <span data-translate="calcTitle">Калькулятор</span></h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="mb-3"><label class="form-label text-muted" data-translate="calcDeposit">Депозит ($)</label><input type="number" class="form-control" id="calcBalance"></div><div class="mb-4"><label class="form-label text-muted d-flex justify-content-between"><span data-translate="calcRiskPercent">Риск (%)</span><span id="calcRiskDisplay" class="text-primary fw-bold">1%</span></label><input type="range" class="form-range" id="calcRiskInput" min="0.1" max="5" step="0.1" value="1" oninput="updateCalcDisplay()"></div><div class="text-center p-3 rounded" style="background: rgba(59, 130, 246, 0.1);"><small class="text-muted text-uppercase">Риск на сделку</small><h2 class="mb-0 text-white font-mono" id="calcResult">$10.00</h2></div></div><div class="modal-footer border-0"><button type="button" class="btn btn-primary-custom w-100" onclick="applyRisk()" data-translate="calcApply">Применить</button></div></div></div></div>
-    <div class="modal fade" id="dayDetailsModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content modal-content-dark"><div class="modal-header border-bottom-0 pb-0"><h5 class="modal-title font-mono" id="dayDetailsDate"></h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body pt-2"><div class="text-center mb-4 p-3 rounded" style="background: rgba(255,255,255,0.03);"><small class="text-muted text-uppercase mb-1" data-translate="dayNet">Чистый итог</small><h2 class="font-mono mb-0 privacy-blur" id="dayDetailsNet"></h2><small class="text-muted" id="dayDetailsCount"></small></div><h6 class="text-muted text-uppercase small mb-3" data-translate="dayTrades">Сделки</h6><div id="dayTradesList" class="d-flex flex-column gap-2"></div></div></div></div></div>
-    <div class="modal fade" id="riskLimitModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered modal-sm"><div class="modal-content modal-content-dark"><div class="modal-header"><h5 class="modal-title" data-translate="riskSettingsTitle">Настройка Риска</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><label class="form-label" data-translate="dailyLossLimit">Дневной лимит ($)</label><input type="number" class="form-control mb-3" id="dailyLossInput"><small class="text-muted" style="font-size: 0.75rem;" data-translate="riskDesc">...</small></div><div class="modal-footer border-0"><button type="button" class="btn btn-primary-custom w-100" onclick="saveRiskLimit()" data-translate="saveBtn">Сохранить</button></div></div></div></div>
-    <div class="modal fade" id="dataModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content modal-content-dark"><div class="modal-header"><h5 class="modal-title" data-translate="dataModalTitle">Управление</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><p class="text-muted small mb-4" data-translate="dataModalDesc">...</p><div class="d-grid gap-3"><button class="btn btn-outline-light p-3 text-start d-flex align-items-center justify-content-between" onclick="exportData()"><div><h6 class="mb-0 text-white" data-translate="exportBtn">Скачать (Экспорт)</h6><small class="text-muted">Save backup.json</small></div><i class="fas fa-download fa-lg"></i></button><button class="btn btn-outline-light p-3 text-start d-flex align-items-center justify-content-between" onclick="importDataTrigger()"><div><h6 class="mb-0 text-white" data-translate="importBtn">Загрузить (Импорт)</h6><small class="text-muted">Restore from file</small></div><i class="fas fa-upload fa-lg"></i></button></div><input type="file" id="importFileInput" accept=".json" style="display:none" onchange="importDataFile(event)"></div></div></div></div>
+  <!-- Risk Calculator Modal -->
+  <div id="calcModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('calcModal')">
+    <div class="mvp-card w-full max-w-sm p-5">
+      <div class="flex items-center justify-between mb-3">
+        <h4 class="font-display text-sm font-bold uppercase tracking-wider text-[#f3d98b]" data-i18n="modalCalcTitle">Калькулятор риска</h4>
+        <button class="text-slate-400 hover:text-white" onclick="closeModal('calcModal')"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="space-y-4">
+        <div>
+          <label class="block text-xs text-slate-400 mb-1" data-i18n="modalYourDeposit">Твой депозит ($)</label>
+          <input type="number" id="calcBalance" class="mvp-input font-mono" oninput="updateCalcDisplay()">
+        </div>
+        <div>
+          <div class="flex justify-between text-xs mb-1">
+            <span class="text-slate-400" data-i18n="modalRiskPerTradePct">Риск на сделку (%)</span>
+            <span id="calcRiskDisplay" class="font-mono font-bold text-[#f3d98b]">1.0%</span>
+          </div>
+          <input type="range" id="calcRiskRange" min="0.25" max="5" step="0.25" value="1" class="w-full accent-[#d4af37]" oninput="updateCalcDisplay()">
+        </div>
+        <div class="rounded-xl bg-[rgba(212,175,55,0.08)] border border-[rgba(212,175,55,0.28)] p-4 text-center">
+          <div class="text-[10px] uppercase tracking-widest text-slate-400" data-i18n="modalRiskAmount">Сумма риска</div>
+          <div id="calcResult" class="font-mono text-2xl font-bold text-[#f3d98b] mt-1">$100.00</div>
+        </div>
+        <button class="btn-gold w-full py-2.5 rounded-xl text-xs uppercase tracking-wider" onclick="applyCalcRisk()" data-i18n="applyToTradeBtn">Применить в сделку</button>
+      </div>
+    </div>
+  </div>
 
-    <canvas id="shareCanvas" style="display:none;"></canvas>
+  <!-- Day Details Modal -->
+  <div id="dayModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('dayModal')">
+    <div class="mvp-card w-full max-w-md p-5">
+      <div class="flex items-center justify-between mb-3">
+        <h4 id="dayModalDate" class="font-mono text-sm font-bold text-[#f3d98b]">2026-12-20</h4>
+        <button class="text-slate-400 hover:text-white" onclick="closeModal('dayModal')"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="rounded-xl bg-white/[0.03] border border-white/5 p-3.5 text-center mb-3">
+        <div class="text-[10px] uppercase tracking-widest text-slate-400" data-i18n="dayModalNetLabel">Чистый итог дня</div>
+        <div id="dayModalNet" class="font-mono text-2xl font-bold mt-1 privacy-val">+$0</div>
+        <div id="dayModalCount" class="text-xs text-slate-400 mt-0.5">0</div>
+      </div>
+      <div id="dayModalList" class="space-y-2 max-h-72 overflow-y-auto pr-1"></div>
+    </div>
+  </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="script.js"></script>
+  <!-- Share Card 2.0 Modal -->
+  <div id="shareModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('shareModal')">
+    <div class="mvp-card w-full max-w-lg p-5">
+      <div class="flex items-center justify-between mb-3">
+        <h4 class="font-display text-sm font-bold uppercase tracking-wider text-[#f3d98b]">M.V.P. Share Card 2.0</h4>
+        <button class="text-slate-400 hover:text-white" onclick="closeModal('shareModal')"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div class="flex bg-[#0a0c11] rounded-lg p-0.5 border border-white/10 text-xs">
+          <button id="shareRatio11" class="px-3 py-1 rounded-md bg-[rgba(212,175,55,0.2)] text-[#f3d98b]" onclick="setShareRatio('1:1')" data-i18n="shareRatio11">1:1 Пост</button>
+          <button id="shareRatio916" class="px-3 py-1 rounded-md text-slate-400 hover:text-white" onclick="setShareRatio('9:16')">9:16 Stories / Shorts</button>
+        </div>
+        <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer select-none">
+          <input type="checkbox" id="shareHideUsd" class="accent-[#d4af37]" onchange="renderShareCardPreview()">
+          <span data-i18n="shareHideUsdLabel">Скрыть $ (только R и %)</span>
+        </label>
+      </div>
+
+      <div class="bg-[#050608] rounded-xl border border-white/10 p-3 flex items-center justify-center max-h-[55vh] overflow-hidden">
+        <canvas id="shareCanvas" class="max-h-[50vh] max-w-full rounded-lg shadow-2xl"></canvas>
+      </div>
+
+      <div class="flex gap-2 mt-4">
+        <button class="btn-gold flex-1 py-2.5 rounded-xl text-xs uppercase tracking-wider flex items-center justify-center gap-2" onclick="downloadShareCard()">
+          <i data-lucide="download" class="w-4 h-4"></i>
+          <span data-i18n="downloadPngBtn">Скачать PNG</span>
+        </button>
+        <button class="btn-ghost px-4 py-2.5 rounded-xl text-xs font-semibold" onclick="closeModal('shareModal')" data-i18n="closeBtn">Закрыть</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Data Backup / Import Modal -->
+  <div id="dataModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('dataModal')">
+    <div class="mvp-card w-full max-w-md p-5">
+      <div class="flex items-center justify-between mb-3">
+        <h4 class="font-display text-sm font-bold uppercase tracking-wider text-[#f3d98b]" data-i18n="modalDataTitle">Бэкап и перенос данных</h4>
+        <button class="text-slate-400 hover:text-white" onclick="closeModal('dataModal')"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <p class="text-xs text-slate-400 mb-4" data-i18n="modalDataDesc">Полностью совместимо с JSON-бэкапами из предыдущего JournalPro — старые сделки и теги подтянутся автоматически.</p>
+      <div class="space-y-2.5">
+        <button class="btn-ghost w-full p-3.5 rounded-xl flex items-center justify-between text-left" onclick="exportData()">
+          <div>
+            <div class="text-sm font-semibold text-white" data-i18n="exportTitle">Скачать бэкап (.json)</div>
+            <div class="text-[11px] text-slate-400" data-i18n="exportDesc">Сохранить все сделки, теги и настройки</div>
+          </div>
+          <i data-lucide="download" class="w-5 h-5 text-[#d4af37]"></i>
+        </button>
+        <button class="btn-ghost w-full p-3.5 rounded-xl flex items-center justify-between text-left" onclick="document.getElementById('importFileInput').click()">
+          <div>
+            <div class="text-sm font-semibold text-white" data-i18n="importTitle">Загрузить бэкап (.json)</div>
+            <div class="text-[11px] text-slate-400" data-i18n="importDesc">Восстановить из JournalPro или M.V.P.</div>
+          </div>
+          <i data-lucide="upload" class="w-5 h-5 text-[#d4af37]"></i>
+        </button>
+        <input type="file" id="importFileInput" accept=".json" class="hidden" onchange="importDataFile(event)">
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Action Modal -->
+  <div id="confirmModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('confirmModal')">
+    <div class="mvp-card w-full max-w-sm p-5">
+      <h4 id="confirmTitle" class="font-display text-sm font-bold uppercase tracking-wider text-[#f3d98b] mb-2">Подтверждение</h4>
+      <p id="confirmDesc" class="text-xs text-slate-300 mb-4"></p>
+      <div class="flex gap-2">
+        <button id="confirmOkBtn" class="flex-1 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider bg-red-600 hover:bg-red-500 text-white" data-i18n="confirmBtn">Подтвердить</button>
+        <button class="btn-ghost flex-1 py-2.5 rounded-xl text-xs font-semibold" onclick="closeModal('confirmModal')" data-i18n="cancelBtn">Отмена</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Image Lightbox Modal -->
+  <div id="imageModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('imageModal')">
+    <div class="mvp-card w-full max-w-3xl p-4">
+      <div class="flex items-center justify-between mb-2">
+        <span class="text-xs font-mono text-slate-400" data-i18n="screenshotTitle">Скриншот сделки</span>
+        <button class="text-slate-400 hover:text-white" onclick="closeModal('imageModal')"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <img id="lightboxImg" src="" alt="Screenshot" class="max-h-[75vh] mx-auto rounded-lg object-contain">
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer"></div>
+
+  <script>
+    // ==================== SAFE STORAGE ====================
+    function lsGet(key, fallback) {
+      try {
+        const val = localStorage.getItem(key);
+        return val !== null ? JSON.parse(val) : fallback;
+      } catch (e) { return fallback; }
+    }
+    function lsSet(key, val) {
+      try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+    }
+
+    // ==================== STATE ====================
+    const DEFAULT_PAIRS = ["XAUUSD", "EURUSD", "EURAUD", "GBPJPY", "BTC/USDT", "ETH/USDT", "SOL/USDT", "NASDAQ"];
+    const DEFAULT_SETUP_TAGS = ["H1 POI + M5 FVG", "Liquidity Sweep", "BOS / CHoCH", "Order Block", "Trend", "Macro Aligned"];
+    const DEFAULT_MISTAKE_TAGS = ["FOMO", "Тильт", "Ранний выход", "Против тренда", "Завышен риск"];
+
+    let trades = lsGet("trades", null);
+    let isDemoMode = false;
+    let coins = lsGet("coins", DEFAULT_PAIRS);
+    let setupTags = lsGet("mvp_setupTags", DEFAULT_SETUP_TAGS);
+    let mistakeTags = lsGet("mvp_mistakeTags", DEFAULT_MISTAKE_TAGS);
+    let userBalance = parseFloat(lsGet("userBalance", 10000)) || 10000;
+    let dailyLossLimit = parseFloat(lsGet("dailyLossLimit", 300)) || 300;
+    let currentLang = lsGet("lang", "ru");
+    let privacyMode = false;
+
+    let editId = null;
+    let selectedSetupTags = [];
+    let selectedMistakeTags = [];
+    let currentImages = [];
+    let calendarDate = new Date();
+    let equityMode = "usd";
+    let showCleanCurve = true;
+    let breakdownMode = "sessions";
+    let tagStatsFilter = "all";
+    let digestDays = 30;
+    let currentShareTradeId = null;
+    let shareRatio = "1:1";
+    let confirmCallback = null;
+
+    let equityChartInst = null;
+    let radarChartInst = null;
+    let breakdownChartInst = null;
+
+    // ==================== COMPLETE I18N DICTIONARY ====================
+    const i18n = {
+      ru: {
+        tabDashboard: "Дашборд", tabDashboardShort: "Дашборд", tabInput: "Новая сделка", tabInputShort: "Ввод",
+        tabJournal: "Журнал", tabProfile: "Профиль MVP", tabProfileShort: "MVP",
+        demoBtn: "Демо", demoTooltip: "Демо-данные", privacyTooltip: "Режим инкогнито", backupTooltip: "Бэкап / Импорт",
+        riskSettingsTooltip: "Настройка риска",
+        demoBannerText: "Загружен демонстрационный набор (14 сделок), чтобы сразу оценить графики и радар. Твой JSON-бэкап из старого JournalPro полностью совместим.",
+        importOwnBtn: "Импорт своего JSON", clearDemoBtn: "Очистить",
+        riskGuardTitle: "Дневной риск-контроль", streaksTitle: "Стрики и Анти-Тильт",
+        currentStreak: "Текущая серия", bestWinStreak: "Рекорд побед", disciplineScore: "Дисциплина",
+        antiTiltPrefix: "КРАСНАЯ ПАПКА · АНТИ-ТИЛЬТ:",
+        antiTiltBody: (n) => `Серия из ${n} убытков подряд. Останови торговлю на сегодня и разбери входы.`,
+        kpiNet: "Чистая прибыль", kpiWR: "Винрейт", kpiPF: "Профит-фактор", kpiExp: "Мат. ожидание",
+        kpiDD: "Макс. просадка", kpiRR: "Средний R:R",
+        tradesLabel: "Сделок", trShort: "сд.", perTradeShort: "/ сд.",
+        limitLabel: "Лимит", depositLabel: "Депозит", ofLimit: "лимита",
+        statusSafe: "БЕЗОПАСНО", statusCaution: "ОСТОРОЖНО", statusWarn: "ВНИМАНИЕ", statusStop: "СТОП ТОРГИ",
+        equityTitle: "Кривая капитала", equitySub: "Динамика баланса + симуляция без сделок с ошибками",
+        withoutMistakes: "Без ошибок", eqStart: "Старт", eqActual: "Факт", eqClean: "Без ошибок",
+        radarTitle: "ДНК Трейдера", radarSub: "Баланс твоих 5 ключевых навыков",
+        radarLabels: ["Винрейт", "R:R", "Дисциплина", "Профит-фактор", "Риск-контроль"],
+        costOfMistakes: "Цена твоих ошибок", topLeakPrefix: "Главный враг", noMistakesYet: "Ошибок пока не зафиксировано",
+        mistakeHypo: (clean, actual) => `Без сделок с ошибками твой P&L был бы <strong class="text-emerald-300 font-mono privacy-val">${clean}</strong> вместо <span class="font-mono privacy-val">${actual}</span>.`,
+        mistakeCleanNote: "Чистая дисциплина — все входы выполнены по плану.",
+        tagsPerfTitle: "Эффективность тегов", tagTabAll: "Все", tagTabSetups: "Сетапы", tagTabMistakes: "Ошибки",
+        noTagData: "Нет данных по тегам", noData: "Нет данных",
+        btnSessions: "Сессии", btnWeekdays: "Дни недели",
+        bdSessionsTitle: "Прибыль по торговым сессиям", bdWeekdaysTitle: "Прибыль по дням недели",
+        sessions: { asia: "Азия", london: "Лондон", overlap: "Overlap LDN/NY", ny: "Нью-Йорк", night: "Ночь / Закрытие" },
+        weekdays: ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"],
+        months: ["Январь", "Февраль", "Март", "Апрель", "Май", "Июнь", "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"],
+        topPairsTitle: "Топ инструменты",
+        calendarTitle: "Календарь P&L", calendarSub: "Нажми на любой день, чтобы разобрать сделки",
+        dayModalNetLabel: "Чистый итог дня", dayTradesCount: (n) => `${n} сделок`, noTradesDay: "В этот день сделок не было",
+        newTradeTitle: "Новая сделка", editTradeTitle: "Редактировать сделку",
+        newTradeSub: "Зафиксируй вход, риск и психологию сразу после закрытия",
+        pairLabel: "Инструмент", addPairBtn: "Добавить пару", dirLabel: "Направление", dateLabel: "Дата и время",
+        nowBtn: "Сейчас", riskBlockTitle: "Риск и результат", quickRiskLabel: "Быстрый риск:", calcShort: "Депозит",
+        riskLabel: "Риск ($)", profitLabel: "Прибыль ($)", lossLabel: "Убыток ($)", resultPctLabel: "Итог (%)",
+        setupTagsTitle: "Сетап / Причина входа", mistakeTagsTitle: "Ошибки / Психология",
+        newSetupPlaceholder: "Новый сетап (напр. M5 FVG)...", newMistakePlaceholder: "Новая ошибка (напр. Тильт)...",
+        notesLabel: "Разбор сделки / Заметки", notesPlaceholder: "Контекст H1, точка входа M5, эмоции во время удержания...",
+        dropHint: "Нажми или перетащи до 3 скриншотов графика",
+        saveTradeBtn: "Сохранить сделку", updateTradeBtn: "Обновить запись", cancelBtn: "Отмена",
+        searchPlaceholder: "Поиск по паре, заметке, тегу...",
+        optAllPairs: "Все пары", optAllOutcomes: "Все исходы", optWinOnly: "Только Win", optLossOnly: "Только Loss", optWithMistakes: "С ошибками",
+        optAllDir: "Long & Short", optLongOnly: "Только Long", optShortOnly: "Только Short",
+        resetFilters: "Сбросить фильтры",
+        filterSummary: (n, net, isPos) => `Показано: <strong class="text-slate-200">${n}</strong> сд. · Итог: <strong class="privacy-val ${isPos ? "text-emerald-400" : "text-red-400"}">${net}</strong>`,
+        emptyJournal: "Сделок не найдено. Добавь новую запись или сбрось фильтры.",
+        thDateSession: "Дата / Сессия", thPairTags: "Пара и теги", thPos: "Поз.", thActions: "Действия",
+        actShare: "Share Card 2.0", actEdit: "Редактировать", actDelete: "Удалить", actScreenshot: "Скриншот",
+        rankLvlPrefix: "УРОВЕНЬ", rankDiscSuffix: "РАНГ ДИСЦИПЛИНЫ",
+        rankSubtitle: "XP начисляется за дисциплину, разбор сетапов и сделки без ошибок.",
+        ranks: ["Наблюдатель", "Охотник", "Снайпер", "Мастер Риска", "Алгоритм M.V.P."],
+        rankToNext: (xp) => `До следующего ранга: ${xp} XP`, rankMaxed: "Максимальный ранг достигнут!",
+        xpRule1: "• +25 XP за запись", xpRule2: "• +15 XP за заметку/скрин", xpRule3: "• +20 XP за сделку без ошибок", xpRule4: "• +30 XP за RR ≥ 2R",
+        digestTitle: "Итоги периода", digestSub: "Короткий разбор твоей торговли за выбранное окно",
+        win7d: "7 дней", win30d: "30 дней", winAll: "Всё время",
+        digPeriodNet: "Итог окна", digBest: "Лучшая сделка", digWorst: "Главный убыток", digDisc: "Чистота дисциплины",
+        digNoLosses: "Без убытков", digDiscSub: "Сделок без тегов ошибок",
+        achievementsTitle: "Достижения M.V.P.",
+        achList: [
+          { name: "Первая кровь", desc: "Зафиксируй первую сделку" },
+          { name: "Снайпер 3R", desc: "Возьми сделку с RR ≥ 1:3" },
+          { name: "Холодная голова", desc: "Дисциплина ≥ 80% (от 5 сд.)" },
+          { name: "Серия побед", desc: "3+ плюсовых сделки подряд" },
+          { name: "Кит M.V.P.", desc: "Чистая прибыль > $1,000" },
+          { name: "Аналитик", desc: "Подробно разбери 5+ сделок" },
+          { name: "Положительное МО", desc: "Профит-фактор > 1.5 (от 10 сд.)" },
+          { name: "Стальной характер", desc: "20+ сделок в журнале" }
+        ],
+        modalAddPairTitle: "Добавить инструмент", modalAddPairDesc: "Например: XAUUSD, EURAUD, GBPJPY, SOL/USDT, NAS100", addBtn: "Добавить",
+        modalRiskTitle: "Настройка риска и депозита", modalDepositLabel: "Текущий депозит ($)", modalDailyLimitLabel: "Дневной лимит убытка ($)",
+        modalRiskHint: "При достижении лимита карточка перейдёт в красный режим «КРАСНАЯ ПАПКА».", saveBtn: "Сохранить",
+        modalCalcTitle: "Калькулятор риска", modalYourDeposit: "Твой депозит ($)", modalRiskPerTradePct: "Риск на сделку (%)",
+        modalRiskAmount: "Сумма риска", applyToTradeBtn: "Применить в сделку",
+        shareRatio11: "1:1 Пост", shareHideUsdLabel: "Скрыть $ (только R и %)", downloadPngBtn: "Скачать PNG", closeBtn: "Закрыть",
+        modalDataTitle: "Бэкап и перенос данных", modalDataDesc: "Полностью совместимо с JSON-бэкапами из предыдущего JournalPro — старые сделки и теги подтянутся автоматически.",
+        exportTitle: "Скачать бэкап (.json)", exportDesc: "Сохранить все сделки, теги и настройки",
+        importTitle: "Загрузить бэкап (.json)", importDesc: "Восстановить из JournalPro или M.V.P.",
+        confirmBtn: "Подтвердить", screenshotTitle: "Скриншот сделки",
+        greetMorning: "Доброе утро, Трейдер", greetDay: "Продуктивной сессии", greetEvening: "Добрый вечер, Трейдер", greetNight: "Ночная сессия",
+        toastPrivacyOn: "Режим инкогнито включён", toastPrivacyOff: "Суммы снова видны",
+        toastDemoLoaded: "Демо-сделки загружены!", toastCleared: "Журнал очищен",
+        toastPairAdded: (p) => `Инструмент ${p} добавлен`, toastQuickRisk: (pct, amt) => `Риск ${pct}% = $${amt}`,
+        toastMaxImg: "Максимум 3 скриншота на сделку", toastUpdated: "Сделка обновлена!",
+        toastSavedWin: "Профит зафиксирован! +XP начислен", toastSavedLoss: "Сделка записана. Разбор — часть роста.",
+        toastDeleted: "Сделка удалена", toastRiskSaved: "Параметры риска сохранены",
+        toastShareSaved: "Карточка M.V.P. скачана!", toastBackupSaved: "Бэкап JSON скачан!",
+        toastImported: (n) => `Импортировано ${n} сделок!`, toastImportErr: "Ошибка чтения JSON-файла",
+        confirmClearTitle: "Очистить журнал?", confirmClearDesc: "Все текущие сделки будут удалены из браузера (рекомендуем сначала скачать JSON-бэкап).",
+        confirmDelTitle: "Удалить сделку?", confirmDelDesc: "Запись будет удалена из журнала и пересчитает статистику."
+      },
+      en: {
+        tabDashboard: "Dashboard", tabDashboardShort: "Stats", tabInput: "New Trade", tabInputShort: "Add",
+        tabJournal: "Journal", tabProfile: "MVP Profile", tabProfileShort: "MVP",
+        demoBtn: "Demo", demoTooltip: "Demo Data", privacyTooltip: "Privacy Mode", backupTooltip: "Backup / Import",
+        riskSettingsTooltip: "Risk Settings",
+        demoBannerText: "Demo dataset loaded (14 trades) so you can explore charts and radar right away. Your JSON backup from the old JournalPro is fully compatible.",
+        importOwnBtn: "Import Your JSON", clearDemoBtn: "Clear",
+        riskGuardTitle: "Daily Risk Guard", streaksTitle: "Streaks & Anti-Tilt",
+        currentStreak: "Current Streak", bestWinStreak: "Best Win Streak", disciplineScore: "Discipline",
+        antiTiltPrefix: "RED FOLDER · ANTI-TILT:",
+        antiTiltBody: (n) => `${n} losing trades in a row. Pause trading for today and review your setups.`,
+        kpiNet: "Net P&L", kpiWR: "Winrate", kpiPF: "Profit Factor", kpiExp: "Expectancy",
+        kpiDD: "Max Drawdown", kpiRR: "Avg R:R",
+        tradesLabel: "Trades", trShort: "tr.", perTradeShort: "/ tr.",
+        limitLabel: "Limit", depositLabel: "Deposit", ofLimit: "of limit",
+        statusSafe: "SAFE", statusCaution: "CAUTION", statusWarn: "WARNING", statusStop: "STOP TRADING",
+        equityTitle: "Equity Curve", equitySub: "Balance growth + mistake-free simulation",
+        withoutMistakes: "No Mistakes", eqStart: "Start", eqActual: "Actual", eqClean: "No Mistakes",
+        radarTitle: "Trader DNA", radarSub: "Balance of your 5 core skills",
+        radarLabels: ["Winrate", "R:R", "Discipline", "Profit Factor", "Risk Control"],
+        costOfMistakes: "Cost of Mistakes", topLeakPrefix: "Top leak", noMistakesYet: "No mistakes logged yet",
+        mistakeHypo: (clean, actual) => `Without mistake-tagged trades your P&L would be <strong class="text-emerald-300 font-mono privacy-val">${clean}</strong> instead of <span class="font-mono privacy-val">${actual}</span>.`,
+        mistakeCleanNote: "Pure discipline — every entry followed the plan.",
+        tagsPerfTitle: "Tags Performance", tagTabAll: "All", tagTabSetups: "Setups", tagTabMistakes: "Mistakes",
+        noTagData: "No tag data yet", noData: "No data",
+        btnSessions: "Sessions", btnWeekdays: "Weekdays",
+        bdSessionsTitle: "Profit by Trading Session", bdWeekdaysTitle: "Profit by Day of Week",
+        sessions: { asia: "Asia", london: "London", overlap: "LDN/NY Overlap", ny: "New York", night: "After-Hours" },
+        weekdays: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+        months: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+        topPairsTitle: "Top Instruments",
+        calendarTitle: "P&L Calendar", calendarSub: "Click any day to review its trades",
+        dayModalNetLabel: "Daily Net P&L", dayTradesCount: (n) => `${n} trades`, noTradesDay: "No trades on this day",
+        newTradeTitle: "New Trade", editTradeTitle: "Edit Trade",
+        newTradeSub: "Log entry, risk, and psychology right after closing",
+        pairLabel: "Instrument", addPairBtn: "Add Pair", dirLabel: "Direction", dateLabel: "Date & Time",
+        nowBtn: "Now", riskBlockTitle: "Risk & Result", quickRiskLabel: "Quick risk:", calcShort: "Deposit",
+        riskLabel: "Risk ($)", profitLabel: "Profit ($)", lossLabel: "Loss ($)", resultPctLabel: "Result (%)",
+        setupTagsTitle: "Setup / Entry Reason", mistakeTagsTitle: "Mistakes / Psychology",
+        newSetupPlaceholder: "New setup (e.g. M5 FVG)...", newMistakePlaceholder: "New mistake (e.g. Tilt)...",
+        notesLabel: "Trade Review / Notes", notesPlaceholder: "H1 context, M5 entry trigger, emotions during execution...",
+        dropHint: "Click or drop up to 3 chart screenshots",
+        saveTradeBtn: "Save Trade", updateTradeBtn: "Update Trade", cancelBtn: "Cancel",
+        searchPlaceholder: "Search pair, notes, or tag...",
+        optAllPairs: "All pairs", optAllOutcomes: "All outcomes", optWinOnly: "Wins only", optLossOnly: "Losses only", optWithMistakes: "With mistakes",
+        optAllDir: "Long & Short", optLongOnly: "Long only", optShortOnly: "Short only",
+        resetFilters: "Reset Filters",
+        filterSummary: (n, net, isPos) => `Showing: <strong class="text-slate-200">${n}</strong> tr. · Net: <strong class="privacy-val ${isPos ? "text-emerald-400" : "text-red-400"}">${net}</strong>`,
+        emptyJournal: "No trades found. Log a new trade or reset filters.",
+        thDateSession: "Date / Session", thPairTags: "Pair & Tags", thPos: "Pos.", thActions: "Actions",
+        actShare: "Share Card 2.0", actEdit: "Edit", actDelete: "Delete", actScreenshot: "Screenshot",
+        rankLvlPrefix: "LEVEL", rankDiscSuffix: "DISCIPLINE RANK",
+        rankSubtitle: "XP is earned for discipline, trade reviews, and mistake-free execution.",
+        ranks: ["Observer", "Hunter", "Sniper", "Risk Master", "M.V.P. Algorithm"],
+        rankToNext: (xp) => `To next rank: ${xp} XP`, rankMaxed: "Maximum rank achieved!",
+        xpRule1: "• +25 XP per logged trade", xpRule2: "• +15 XP for notes/screenshot", xpRule3: "• +20 XP for zero-mistake trade", xpRule4: "• +30 XP for RR ≥ 2R",
+        digestTitle: "Period Digest", digestSub: "Quick breakdown of your performance for the selected window",
+        win7d: "7 Days", win30d: "30 Days", winAll: "All Time",
+        digPeriodNet: "Period Net", digBest: "Best Trade", digWorst: "Worst Loss", digDisc: "Discipline Score",
+        digNoLosses: "No losses", digDiscSub: "Trades with zero mistake tags",
+        achievementsTitle: "M.V.P. Achievements",
+        achList: [
+          { name: "First Blood", desc: "Log your first trade" },
+          { name: "3R Sniper", desc: "Capture a trade with RR ≥ 1:3" },
+          { name: "Ice Cold", desc: "Discipline ≥ 80% (min 5 trades)" },
+          { name: "Hot Streak", desc: "3+ winning trades in a row" },
+          { name: "M.V.P. Whale", desc: "Net profit > $1,000" },
+          { name: "Analyst", desc: "Write detailed notes on 5+ trades" },
+          { name: "Positive Edge", desc: "Profit Factor > 1.5 (min 10 trades)" },
+          { name: "Iron Discipline", desc: "20+ trades logged in journal" }
+        ],
+        modalAddPairTitle: "Add Instrument", modalAddPairDesc: "Example: XAUUSD, EURAUD, GBPJPY, SOL/USDT, NAS100", addBtn: "Add",
+        modalRiskTitle: "Risk & Deposit Settings", modalDepositLabel: "Current Deposit ($)", modalDailyLimitLabel: "Daily Loss Limit ($)",
+        modalRiskHint: "Once breached, the widget switches into RED FOLDER alert mode.", saveBtn: "Save",
+        modalCalcTitle: "Risk Calculator", modalYourDeposit: "Your Deposit ($)", modalRiskPerTradePct: "Risk per Trade (%)",
+        modalRiskAmount: "Risk Amount", applyToTradeBtn: "Apply to Trade",
+        shareRatio11: "1:1 Post", shareHideUsdLabel: "Hide $ (R & % only)", downloadPngBtn: "Download PNG", closeBtn: "Close",
+        modalDataTitle: "Data Backup & Transfer", modalDataDesc: "100% compatible with JSON backups from the previous JournalPro — old trades and tags load automatically.",
+        exportTitle: "Download Backup (.json)", exportDesc: "Save all trades, tags, and settings",
+        importTitle: "Upload Backup (.json)", importDesc: "Restore from JournalPro or M.V.P.",
+        confirmBtn: "Confirm", screenshotTitle: "Trade Screenshot",
+        greetMorning: "Good morning, Trader", greetDay: "Stay disciplined", greetEvening: "Good evening, Trader", greetNight: "Night session",
+        toastPrivacyOn: "Privacy mode ON", toastPrivacyOff: "Amounts visible again",
+        toastDemoLoaded: "Demo trades loaded!", toastCleared: "Journal cleared",
+        toastPairAdded: (p) => `Instrument ${p} added`, toastQuickRisk: (pct, amt) => `Risk ${pct}% = $${amt}`,
+        toastMaxImg: "Max 3 screenshots per trade", toastUpdated: "Trade updated!",
+        toastSavedWin: "Profit locked in! +XP earned", toastSavedLoss: "Trade logged. Review fuels growth.",
+        toastDeleted: "Trade deleted", toastRiskSaved: "Risk settings saved",
+        toastShareSaved: "M.V.P. Share Card downloaded!", toastBackupSaved: "JSON backup downloaded!",
+        toastImported: (n) => `Imported ${n} trades!`, toastImportErr: "Error reading JSON file",
+        confirmClearTitle: "Clear journal?", confirmClearDesc: "All current trades will be removed from this browser (we recommend exporting a JSON backup first).",
+        confirmDelTitle: "Delete trade?", confirmDelDesc: "This record will be removed and statistics recalculated."
+      }
+    };
+
+    function T() { return i18n[currentLang] || i18n.ru; }
+
+    // ==================== DEMO DATA GENERATOR ====================
+    function buildDemoTrades() {
+      const now = new Date();
+      const mkDate = (daysAgo, hour, min) => {
+        const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - daysAgo, hour, min);
+        const pad = n => String(n).padStart(2, '0');
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      };
+      return [
+        { id: 101, coin: "XAUUSD", position: "Long", date: mkDate(18, 9, 40), risk: 100, profit: 320, loss: 0, result: 3.2, setup: "Asia low sweep + clean M5 FVG with H1 trend.", tags: ["H1 POI + M5 FVG", "Liquidity Sweep"], mistakeTags: [], images: [] },
+        { id: 102, coin: "EURAUD", position: "Short", date: mkDate(16, 10, 15), risk: 100, profit: 0, loss: 100, result: -1.0, setup: "Structural SL hit, macro flow shifted.", tags: ["Order Block"], mistakeTags: [], images: [] },
+        { id: 103, coin: "XAUUSD", position: "Long", date: mkDate(15, 14, 20), risk: 100, profit: 280, loss: 0, result: 2.8, setup: "NY continuation after clean BOS.", tags: ["BOS / CHoCH", "Macro Aligned"], mistakeTags: [], images: [] },
+        { id: 104, coin: "BTC/USDT", position: "Long", date: mkDate(13, 21, 10), risk: 100, profit: 0, loss: 140, result: -1.4, setup: "Chased impulse candle late at night without confirmation.", tags: [], mistakeTags: ["FOMO", "Завышен риск"], images: [] },
+        { id: 105, coin: "EURAUD", position: "Long", date: mkDate(11, 8, 50), risk: 100, profit: 350, loss: 0, result: 3.5, setup: "Clean H1 POI entry on London open.", tags: ["H1 POI + M5 FVG", "Macro Aligned"], mistakeTags: [], images: [] },
+        { id: 106, coin: "EURUSD", position: "Short", date: mkDate(10, 15, 5), risk: 100, profit: 110, loss: 0, result: 1.1, setup: "Closed manually before TP2; price ran to 3.5R.", tags: ["Liquidity Sweep"], mistakeTags: ["Ранний выход"], images: [] },
+        { id: 107, coin: "XAUUSD", position: "Short", date: mkDate(8, 13, 45), risk: 100, profit: 0, loss: 100, result: -1.0, setup: "Stopped out by news wick.", tags: ["Order Block"], mistakeTags: [], images: [] },
+        { id: 108, coin: "GBPJPY", position: "Long", date: mkDate(8, 16, 30), risk: 100, profit: 0, loss: 150, result: -1.5, setup: "Revenge entry right after XAUUSD stop.", tags: [], mistakeTags: ["Тильт", "Против тренда"], images: [] },
+        { id: 109, coin: "XAUUSD", position: "Long", date: mkDate(6, 9, 25), risk: 100, profit: 310, loss: 0, result: 3.1, setup: "Calm plan-based entry after resetting mindset.", tags: ["H1 POI + M5 FVG", "Trend"], mistakeTags: [], images: [] },
+        { id: 110, coin: "EURAUD", position: "Short", date: mkDate(5, 11, 10), risk: 100, profit: 240, loss: 0, result: 2.4, setup: "High sweep + M5 market structure shift.", tags: ["Liquidity Sweep", "BOS / CHoCH"], mistakeTags: [], images: [] },
+        { id: 111, coin: "NASDAQ", position: "Long", date: mkDate(3, 16, 5), risk: 100, profit: 0, loss: 100, result: -1.0, setup: "US open chop, clean 1R stop.", tags: ["Trend"], mistakeTags: [], images: [] },
+        { id: 112, coin: "XAUUSD", position: "Long", date: mkDate(2, 14, 15), risk: 100, profit: 360, loss: 0, result: 3.6, setup: "FVG retest aligned with macro bias.", tags: ["H1 POI + M5 FVG", "Macro Aligned"], mistakeTags: [], images: [] },
+        { id: 113, coin: "EURUSD", position: "Long", date: mkDate(1, 9, 55), risk: 100, profit: 210, loss: 0, result: 2.1, setup: "Held calmly through TP1 to TP2.", tags: ["BOS / CHoCH", "Trend"], mistakeTags: [], images: [] },
+        { id: 114, coin: "XAUUSD", position: "Short", date: mkDate(0, 10, 30), risk: 100, profit: 260, loss: 0, result: 2.6, setup: "London local high sweep + displacement.", tags: ["Liquidity Sweep", "H1 POI + M5 FVG"], mistakeTags: [], images: [] }
+      ];
+    }
+
+    // ==================== HELPERS ====================
+    function getTradePnl(t) {
+      if (t.profit > 0) return Number(t.profit);
+      if (t.loss > 0) return -Number(t.loss);
+      return t.result >= 0 ? Number(t.profit || 0) : -Number(t.loss || 0);
+    }
+    function getTradeR(t) {
+      const pnl = getTradePnl(t);
+      if (t.risk && t.risk > 0) return pnl / t.risk;
+      return 0;
+    }
+    function isWinTrade(t) {
+      return getTradePnl(t) > 0 || (getTradePnl(t) === 0 && t.result > 0);
+    }
+    function getTradeMistakes(t) {
+      if (Array.isArray(t.mistakeTags)) return t.mistakeTags;
+      const legacyMistakes = ["FOMO", "Тильт", "Tilt", "Ранний выход", "Против тренда", "Завышен риск"];
+      return (t.tags || []).filter(tag => legacyMistakes.some(m => m.toLowerCase() === tag.toLowerCase()));
+    }
+    function getTradeSetups(t) {
+      const mSet = new Set(getTradeMistakes(t).map(x => x.toLowerCase()));
+      return (t.tags || []).filter(tag => !mSet.has(tag.toLowerCase()));
+    }
+    function getSessionKey(dateStr) {
+      const d = new Date(dateStr.replace(' ', 'T'));
+      if (isNaN(d.getTime())) return "night";
+      const h = d.getHours();
+      if (h >= 0 && h < 8) return "asia";
+      if (h >= 8 && h < 13) return "london";
+      if (h >= 13 && h < 17) return "overlap";
+      if (h >= 17 && h < 22) return "ny";
+      return "night";
+    }
+    function getSessionLabel(dateStr) {
+      return T().sessions[getSessionKey(dateStr)];
+    }
+    function fmtMoney(val, showPlus = true) {
+      const num = Number(val) || 0;
+      const sign = num > 0 && showPlus ? "+" : (num < 0 ? "-" : "");
+      return `${sign}$${Math.abs(num).toFixed(Math.abs(num) >= 100 ? 0 : 2)}`;
+    }
+
+    function showToast(msg, type = "gold") {
+      const cont = document.getElementById("toastContainer");
+      const el = document.createElement("div");
+      el.className = "toast-item";
+      const color = type === "danger" ? "#ef4444" : (type === "win" ? "#22c55e" : "#d4af37");
+      el.innerHTML = `<span style="width:8px;height:8px;border-radius:50%;background:${color};box-shadow:0 0 8px ${color};flex-shrink:0;"></span><span>${msg}</span>`;
+      cont.appendChild(el);
+      setTimeout(() => { el.style.opacity = "0"; el.style.transform = "translateY(8px)"; el.style.transition = "all 0.25s"; setTimeout(() => el.remove(), 260); }, 2800);
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.add("open");
+      if (window.lucide) lucide.createIcons();
+    }
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+    function openConfirm(title, desc, onOk) {
+      document.getElementById("confirmTitle").innerText = title;
+      document.getElementById("confirmDesc").innerText = desc;
+      confirmCallback = onOk;
+      openModal("confirmModal");
+    }
+    document.getElementById("confirmOkBtn").addEventListener("click", () => {
+      closeModal("confirmModal");
+      if (typeof confirmCallback === "function") confirmCallback();
+      confirmCallback = null;
+    });
+
+    // ==================== NAVIGATION & LANGUAGE ====================
+    function switchTab(tab) {
+      ["dashboard", "input", "journal", "profile"].forEach(t => {
+        document.getElementById(`view-${t}`).classList.toggle("hidden", t !== tab);
+      });
+      document.querySelectorAll(".nav-pill").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === tab);
+      });
+      if (tab === "dashboard") updateDashboard();
+      if (tab === "journal") renderJournalTable();
+      if (tab === "profile") renderProfile();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function togglePrivacy() {
+      privacyMode = !privacyMode;
+      document.body.classList.toggle("privacy-active", privacyMode);
+      const btn = document.getElementById("privacyBtn");
+      btn.classList.toggle("active", privacyMode);
+      document.getElementById("privacyIcon").setAttribute("data-lucide", privacyMode ? "eye-off" : "eye");
+      if (window.lucide) lucide.createIcons();
+      showToast(privacyMode ? T().toastPrivacyOn : T().toastPrivacyOff);
+    }
+
+    function toggleLang() {
+      currentLang = currentLang === "ru" ? "en" : "ru";
+      lsSet("lang", currentLang);
+      document.documentElement.lang = currentLang;
+      document.getElementById("langBtn").innerText = currentLang.toUpperCase();
+      applyLanguage();
+      updateAll();
+    }
+
+    function applyLanguage() {
+      const d = T();
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.getAttribute("data-i18n");
+        if (typeof d[key] === "string") el.innerText = d[key];
+      });
+      document.querySelectorAll("[data-i18n-placeholder]").forEach(el => {
+        const key = el.getAttribute("data-i18n-placeholder");
+        if (typeof d[key] === "string") el.placeholder = d[key];
+      });
+      document.querySelectorAll("[data-i18n-title]").forEach(el => {
+        const key = el.getAttribute("data-i18n-title");
+        if (typeof d[key] === "string") el.title = d[key];
+      });
+
+      document.getElementById("formHeading").innerText = editId ? d.editTradeTitle : d.newTradeTitle;
+      document.getElementById("submitBtnText").innerText = editId ? d.updateTradeBtn : d.saveTradeBtn;
+      document.getElementById("breakdownChartTitle").innerText = breakdownMode === "sessions" ? d.bdSessionsTitle : d.bdWeekdaysTitle;
+
+      const h = new Date().getHours();
+      let g = d.greetDay;
+      if (h >= 5 && h < 12) g = d.greetMorning;
+      else if (h >= 18 && h < 23) g = d.greetEvening;
+      else if (h >= 23 || h < 5) g = d.greetNight;
+      document.getElementById("headerGreeting").innerText = "· " + g;
+    }
+
+    function toggleDemoData() {
+      if (isDemoMode) {
+        clearAllTradesPrompt();
+      } else {
+        trades = buildDemoTrades();
+        isDemoMode = true;
+        lsSet("trades", trades);
+        document.getElementById("demoBanner").classList.remove("hidden");
+        updateAll();
+        showToast(T().toastDemoLoaded);
+      }
+    }
+
+    function clearAllTradesPrompt() {
+      openConfirm(T().confirmClearTitle, T().confirmClearDesc, () => {
+        trades = [];
+        isDemoMode = false;
+        lsSet("trades", trades);
+        document.getElementById("demoBanner").classList.add("hidden");
+        updateAll();
+        showToast(T().toastCleared);
+      });
+    }
+
+    // ==================== FORM LOGIC ====================
+    function renderPairsUI() {
+      const sel = document.getElementById("coin");
+      const filterSel = document.getElementById("filterPair");
+      const prevVal = sel.value;
+      const prevFilter = filterSel.value;
+
+      sel.innerHTML = coins.map(c => `<option value="${c}">${c}</option>`).join("");
+      if (prevVal && coins.includes(prevVal)) sel.value = prevVal;
+
+      const uniquePairs = [...new Set([...coins, ...trades.map(t => t.coin)])];
+      filterSel.innerHTML = `<option value="ALL">${T().optAllPairs}</option>` +
+        uniquePairs.map(c => `<option value="${c}">${c}</option>`).join("");
+      if (prevFilter && (prevFilter === "ALL" || uniquePairs.includes(prevFilter))) filterSel.value = prevFilter;
+
+      const chips = document.getElementById("quickPairChips");
+      chips.innerHTML = coins.slice(0, 8).map(c => `
+        <button type="button" class="pair-chip px-2.5 py-1 rounded-lg text-[11px] font-mono border border-white/10 bg-white/[0.03] text-slate-300 hover:border-[#d4af37]/50 hover:text-[#f3d98b] transition-all" data-pair="${c}" onclick="pickQuickPair('${c}')">${c}</button>
+      `).join("");
+      syncQuickPairHighlight();
+    }
+
+    function pickQuickPair(pair) {
+      document.getElementById("coin").value = pair;
+      syncQuickPairHighlight();
+    }
+    function syncQuickPairHighlight() {
+      const val = document.getElementById("coin").value;
+      document.querySelectorAll(".pair-chip").forEach(btn => {
+        const active = btn.dataset.pair === val;
+        btn.classList.toggle("border-[#d4af37]", active);
+        btn.classList.toggle("bg-[rgba(212,175,55,0.16)]", active);
+        btn.classList.toggle("text-[#f3d98b]", active);
+      });
+    }
+
+    function saveCustomCoin() {
+      const inp = document.getElementById("newCoinInput");
+      const val = inp.value.trim().toUpperCase();
+      if (!val) return;
+      if (!coins.includes(val)) {
+        coins.unshift(val);
+        lsSet("coins", coins);
+      }
+      renderPairsUI();
+      document.getElementById("coin").value = val;
+      syncQuickPairHighlight();
+      inp.value = "";
+      closeModal("addCoinModal");
+      showToast(T().toastPairAdded(val));
+    }
+
+    function setDirection(dir) {
+      document.getElementById("position").value = dir;
+      const bL = document.getElementById("btnDirLong");
+      const bS = document.getElementById("btnDirShort");
+      if (dir === "Long") {
+        bL.className = "py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider border border-emerald-500/60 bg-emerald-500/20 text-emerald-300 transition-all";
+        bS.className = "py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider border border-white/10 bg-white/[0.02] text-slate-400 transition-all";
+      } else {
+        bS.className = "py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider border border-red-500/60 bg-red-500/20 text-red-300 transition-all";
+        bL.className = "py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider border border-white/10 bg-white/[0.02] text-slate-400 transition-all";
+      }
+    }
+
+    function setNowDateTime() {
+      const d = new Date();
+      const pad = n => String(n).padStart(2, "0");
+      document.getElementById("open_date").value = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function applyQuickRiskPct(pct) {
+      const amt = (userBalance * pct) / 100;
+      document.getElementById("risk").value = amt.toFixed(2);
+      calcFormMetrics();
+      showToast(T().toastQuickRisk(pct, amt.toFixed(2)));
+    }
+
+    function onProfitInput() {
+      const p = parseFloat(document.getElementById("profit").value) || 0;
+      if (p > 0) document.getElementById("loss").value = "";
+      calcFormMetrics();
+    }
+    function onLossInput() {
+      const l = parseFloat(document.getElementById("loss").value) || 0;
+      if (l > 0) document.getElementById("profit").value = "";
+      calcFormMetrics();
+    }
+
+    function calcFormMetrics() {
+      const risk = parseFloat(document.getElementById("risk").value) || 0;
+      const profit = parseFloat(document.getElementById("profit").value) || 0;
+      const loss = parseFloat(document.getElementById("loss").value) || 0;
+      const badge = document.getElementById("rrPreviewBadge");
+
+      if (userBalance > 0) {
+        if (profit > 0) document.getElementById("result").value = ((profit / userBalance) * 100).toFixed(2);
+        else if (loss > 0) document.getElementById("result").value = (-(loss / userBalance) * 100).toFixed(2);
+      }
+
+      if (risk > 0 && (profit > 0 || loss > 0)) {
+        const r = profit > 0 ? (profit / risk) : -(loss / risk);
+        badge.innerText = r >= 0 ? `R:R 1:${r.toFixed(1)}` : `${r.toFixed(1)}R`;
+        badge.style.opacity = "1";
+        if (r >= 2) badge.className = "px-3 py-1.5 rounded-lg font-mono text-xs font-bold border border-emerald-500/50 bg-emerald-500/15 text-emerald-300";
+        else if (r > 0) badge.className = "px-3 py-1.5 rounded-lg font-mono text-xs font-bold border border-[rgba(212,175,55,0.45)] bg-[rgba(212,175,55,0.14)] text-[#f3d98b]";
+        else badge.className = "px-3 py-1.5 rounded-lg font-mono text-xs font-bold border border-red-500/50 bg-red-500/15 text-red-300";
+      } else {
+        badge.style.opacity = "0";
+      }
+    }
+
+    // ==================== TAGS ====================
+    function renderTagSelectors() {
+      const sCont = document.getElementById("setupTagContainer");
+      sCont.innerHTML = setupTags.map(tag => {
+        const active = selectedSetupTags.includes(tag);
+        return `<div class="chip-setup ${active ? "active" : ""} inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs cursor-pointer select-none">
+          <span onclick="toggleTag('setup','${tag.replace(/'/g, "\\'")}')">${tag}</span>
+          <button type="button" class="opacity-50 hover:opacity-100 text-[10px]" onclick="removeTagDef('setup','${tag.replace(/'/g, "\\'")}')">✕</button>
+        </div>`;
+      }).join("");
+
+      const mCont = document.getElementById("mistakeTagContainer");
+      mCont.innerHTML = mistakeTags.map(tag => {
+        const active = selectedMistakeTags.includes(tag);
+        return `<div class="chip-mistake ${active ? "active" : ""} inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs cursor-pointer select-none">
+          <span onclick="toggleTag('mistake','${tag.replace(/'/g, "\\'")}')">${tag}</span>
+          <button type="button" class="opacity-50 hover:opacity-100 text-[10px]" onclick="removeTagDef('mistake','${tag.replace(/'/g, "\\'")}')">✕</button>
+        </div>`;
+      }).join("");
+    }
+
+    function toggleTag(type, tag) {
+      if (type === "setup") {
+        selectedSetupTags = selectedSetupTags.includes(tag) ? selectedSetupTags.filter(t => t !== tag) : [...selectedSetupTags, tag];
+      } else {
+        selectedMistakeTags = selectedMistakeTags.includes(tag) ? selectedMistakeTags.filter(t => t !== tag) : [...selectedMistakeTags, tag];
+      }
+      renderTagSelectors();
+    }
+
+    function addTag(type) {
+      const inp = document.getElementById(type === "setup" ? "newSetupTag" : "newMistakeTag");
+      const val = inp.value.trim();
+      if (!val) return;
+      if (type === "setup") {
+        if (!setupTags.includes(val)) { setupTags.push(val); lsSet("mvp_setupTags", setupTags); }
+        if (!selectedSetupTags.includes(val)) selectedSetupTags.push(val);
+      } else {
+        if (!mistakeTags.includes(val)) { mistakeTags.push(val); lsSet("mvp_mistakeTags", mistakeTags); }
+        if (!selectedMistakeTags.includes(val)) selectedMistakeTags.push(val);
+      }
+      inp.value = "";
+      renderTagSelectors();
+    }
+
+    function removeTagDef(type, tag) {
+      if (type === "setup") {
+        setupTags = setupTags.filter(t => t !== tag);
+        selectedSetupTags = selectedSetupTags.filter(t => t !== tag);
+        lsSet("mvp_setupTags", setupTags);
+      } else {
+        mistakeTags = mistakeTags.filter(t => t !== tag);
+        selectedMistakeTags = selectedMistakeTags.filter(t => t !== tag);
+        lsSet("mvp_mistakeTags", mistakeTags);
+      }
+      renderTagSelectors();
+    }
+
+    // ==================== IMAGES ====================
+    function setupDragAndDrop() {
+      const dz = document.getElementById("dropZone");
+      ["dragenter", "dragover", "dragleave", "drop"].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); e.stopPropagation(); }));
+      ["dragenter", "dragover"].forEach(ev => dz.addEventListener(ev, () => dz.classList.add("dragover")));
+      ["dragleave", "drop"].forEach(ev => dz.addEventListener(ev, () => dz.classList.remove("dragover")));
+      dz.addEventListener("drop", e => handleImageSelect({ target: { files: e.dataTransfer.files } }));
+    }
+
+    function handleImageSelect(e) {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      if (currentImages.length + files.length > 3) {
+        showToast(T().toastMaxImg, "danger");
+        return;
+      }
+      files.forEach(file => {
+        const reader = new FileReader();
+        reader.onload = ev => {
+          const img = new Image();
+          img.onload = () => {
+            const c = document.createElement("canvas");
+            let w = img.width, h = img.height;
+            if (w > 900) { h *= 900 / w; w = 900; }
+            c.width = w; c.height = h;
+            c.getContext("2d").drawImage(img, 0, 0, w, h);
+            currentImages.push(c.toDataURL("image/jpeg", 0.72));
+            renderImagePreviews();
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function renderImagePreviews() {
+      const cont = document.getElementById("imagePreviewContainer");
+      cont.innerHTML = currentImages.map((src, i) => `
+        <div class="relative w-20 h-20 rounded-xl overflow-hidden border border-[rgba(212,175,55,0.35)]">
+          <img src="${src}" class="w-full h-full object-cover cursor-pointer" onclick="openLightbox('${src}')">
+          <button type="button" class="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/80 text-white text-xs flex items-center justify-center hover:bg-red-600" onclick="removeImage(${i})">×</button>
+        </div>
+      `).join("");
+    }
+    function removeImage(i) { currentImages.splice(i, 1); renderImagePreviews(); }
+    function openLightbox(src) { document.getElementById("lightboxImg").src = src; openModal("imageModal"); }
+
+    // ==================== CRUD TRADES ====================
+    function saveTrade(e) {
+      e.preventDefault();
+      const rawDate = document.getElementById("open_date").value.replace("T", " ");
+      const trade = {
+        id: editId || Date.now(),
+        coin: document.getElementById("coin").value,
+        position: document.getElementById("position").value,
+        date: rawDate,
+        risk: parseFloat(document.getElementById("risk").value) || 0,
+        profit: parseFloat(document.getElementById("profit").value) || 0,
+        loss: parseFloat(document.getElementById("loss").value) || 0,
+        result: parseFloat(document.getElementById("result").value) || 0,
+        setup: document.getElementById("setup").value.trim(),
+        tags: [...selectedSetupTags],
+        mistakeTags: [...selectedMistakeTags],
+        images: [...currentImages]
+      };
+
+      if (editId) {
+        const idx = trades.findIndex(t => t.id === editId);
+        if (idx !== -1) trades[idx] = trade;
+        showToast(T().toastUpdated);
+      } else {
+        trades.push(trade);
+        isDemoMode = false;
+        document.getElementById("demoBanner").classList.add("hidden");
+        if (isWinTrade(trade)) {
+          showToast(T().toastSavedWin, "win");
+          if (window.confetti) confetti({ particleCount: 70, spread: 65, origin: { y: 0.65 }, colors: ["#f3d98b", "#d4af37", "#22c55e"] });
+        } else {
+          showToast(T().toastSavedLoss);
+        }
+      }
+
+      lsSet("trades", trades);
+      cancelEdit();
+      updateAll();
+      switchTab("dashboard");
+    }
+
+    function editTrade(id) {
+      const t = trades.find(x => x.id === id);
+      if (!t) return;
+      editId = id;
+      if (!coins.includes(t.coin)) { coins.push(t.coin); renderPairsUI(); }
+      document.getElementById("coin").value = t.coin;
+      syncQuickPairHighlight();
+      setDirection(t.position || "Long");
+      document.getElementById("open_date").value = t.date.replace(" ", "T").slice(0, 16);
+      document.getElementById("risk").value = t.risk || "";
+      document.getElementById("profit").value = t.profit || "";
+      document.getElementById("loss").value = t.loss || "";
+      document.getElementById("result").value = t.result || "";
+      document.getElementById("setup").value = t.setup || "";
+      selectedSetupTags = [...getTradeSetups(t)];
+      selectedMistakeTags = [...getTradeMistakes(t)];
+      currentImages = [...(t.images || [])];
+      renderTagSelectors();
+      renderImagePreviews();
+      calcFormMetrics();
+      document.getElementById("formHeading").innerText = T().editTradeTitle;
+      document.getElementById("submitBtnText").innerText = T().updateTradeBtn;
+      document.getElementById("cancelEditBtn").classList.remove("hidden");
+      switchTab("input");
+    }
+
+    function cancelEdit() {
+      editId = null;
+      document.getElementById("tradeForm").reset();
+      setDirection("Long");
+      setNowDateTime();
+      selectedSetupTags = [];
+      selectedMistakeTags = [];
+      currentImages = [];
+      renderTagSelectors();
+      renderImagePreviews();
+      document.getElementById("rrPreviewBadge").style.opacity = "0";
+      document.getElementById("formHeading").innerText = T().newTradeTitle;
+      document.getElementById("submitBtnText").innerText = T().saveTradeBtn;
+      document.getElementById("cancelEditBtn").classList.add("hidden");
+    }
+
+    function deleteTrade(id) {
+      openConfirm(T().confirmDelTitle, T().confirmDelDesc, () => {
+        trades = trades.filter(t => t.id !== id);
+        lsSet("trades", trades);
+        updateAll();
+        showToast(T().toastDeleted);
+      });
+    }
+
+    // ==================== RISK & CALCULATOR MODALS ====================
+    function openRiskModal() {
+      document.getElementById("settingsDepositInput").value = userBalance;
+      document.getElementById("settingsDailyLimitInput").value = dailyLossLimit;
+      openModal("riskModal");
+    }
+    function saveRiskSettings() {
+      const dep = parseFloat(document.getElementById("settingsDepositInput").value);
+      const lim = parseFloat(document.getElementById("settingsDailyLimitInput").value);
+      if (dep > 0) { userBalance = dep; lsSet("userBalance", userBalance); }
+      if (lim >= 0) { dailyLossLimit = lim; lsSet("dailyLossLimit", dailyLossLimit); }
+      closeModal("riskModal");
+      updateDashboard();
+      showToast(T().toastRiskSaved);
+    }
+
+    function openCalcModal() {
+      document.getElementById("calcBalance").value = userBalance;
+      updateCalcDisplay();
+      openModal("calcModal");
+    }
+    function updateCalcDisplay() {
+      const b = parseFloat(document.getElementById("calcBalance").value) || 0;
+      const p = parseFloat(document.getElementById("calcRiskRange").value) || 1;
+      document.getElementById("calcRiskDisplay").innerText = p.toFixed(2).replace(/\.00$/, "") + "%";
+      document.getElementById("calcResult").innerText = "$" + ((b * p) / 100).toFixed(2);
+    }
+    function applyCalcRisk() {
+      const b = parseFloat(document.getElementById("calcBalance").value) || 0;
+      const p = parseFloat(document.getElementById("calcRiskRange").value) || 1;
+      if (b > 0) { userBalance = b; lsSet("userBalance", userBalance); }
+      document.getElementById("risk").value = ((b * p) / 100).toFixed(2);
+      calcFormMetrics();
+      closeModal("calcModal");
+    }
+
+    // ==================== METRICS ENGINE ====================
+    function computeMetrics(list) {
+      const sorted = [...list].sort((a, b) => new Date(a.date.replace(" ", "T")) - new Date(b.date.replace(" ", "T")));
+      const total = sorted.length;
+      let wins = 0, losses = 0, grossWin = 0, grossLoss = 0, netUsd = 0, netPct = 0;
+      let sumR = 0, countR = 0, sumWinR = 0, countWinR = 0;
+      let peakUsd = 0, maxDdUsd = 0, cumUsd = 0;
+      let peakR = 0, maxDdR = 0, cumR = 0;
+      let curStreak = 0, bestWinStreak = 0, curWinRun = 0, curLossRun = 0;
+      let mistakeTrades = 0, mistakeNetUsd = 0;
+
+      sorted.forEach(t => {
+        const pnl = getTradePnl(t);
+        const r = getTradeR(t);
+        const win = isWinTrade(t);
+        netUsd += pnl;
+        netPct += Number(t.result || 0);
+        if (win) {
+          wins++;
+          grossWin += Math.max(0, pnl);
+          curWinRun++;
+          curLossRun = 0;
+          if (curWinRun > bestWinStreak) bestWinStreak = curWinRun;
+          curStreak = curWinRun;
+          if (t.risk > 0) { sumWinR += r; countWinR++; }
+        } else {
+          losses++;
+          grossLoss += Math.abs(Math.min(0, pnl));
+          curLossRun++;
+          curWinRun = 0;
+          curStreak = -curLossRun;
+        }
+        if (t.risk > 0) { sumR += r; countR++; }
+
+        cumUsd += pnl;
+        if (cumUsd > peakUsd) peakUsd = cumUsd;
+        const ddUsd = peakUsd - cumUsd;
+        if (ddUsd > maxDdUsd) maxDdUsd = ddUsd;
+
+        cumR += r;
+        if (cumR > peakR) peakR = cumR;
+        const ddR = peakR - cumR;
+        if (ddR > maxDdR) maxDdR = ddR;
+
+        if (getTradeMistakes(t).length > 0) {
+          mistakeTrades++;
+          mistakeNetUsd += pnl;
+        }
+      });
+
+      const winRate = total ? (wins / total) * 100 : 0;
+      const pf = grossLoss > 0 ? grossWin / grossLoss : (grossWin > 0 ? 99 : 0);
+      const expectancyR = countR ? sumR / countR : 0;
+      const expectancyUsd = total ? netUsd / total : 0;
+      const avgWin = wins ? grossWin / wins : 0;
+      const avgLoss = losses ? grossLoss / losses : 0;
+      const avgRR = avgLoss > 0 ? avgWin / avgLoss : (countWinR ? sumWinR / countWinR : 0);
+      const disciplinePct = total ? ((total - mistakeTrades) / total) * 100 : 100;
+
+      let xp = 0;
+      sorted.forEach(t => {
+        xp += 25;
+        if ((t.setup && t.setup.length > 8) || (t.images && t.images.length > 0)) xp += 15;
+        if (getTradeMistakes(t).length === 0) xp += 20;
+        if (getTradeR(t) >= 2) xp += 30;
+      });
+
+      return {
+        sorted, total, wins, losses, grossWin, grossLoss, netUsd, netPct,
+        winRate, pf, expectancyR, expectancyUsd, avgWin, avgLoss, avgRR,
+        maxDdUsd, maxDdR, curStreak, bestWinStreak, curLossRun,
+        mistakeTrades, mistakeNetUsd, disciplinePct, xp
+      };
+    }
+
+    function getRankInfo(xp) {
+      const names = T().ranks;
+      const tiers = [
+        { lvl: 1, min: 0, max: 250, name: names[0], icon: "eye" },
+        { lvl: 2, min: 250, max: 600, name: names[1], icon: "crosshair" },
+        { lvl: 3, min: 600, max: 1100, name: names[2], icon: "target" },
+        { lvl: 4, min: 1100, max: 1800, name: names[3], icon: "shield-check" },
+        { lvl: 5, min: 1800, max: 3000, name: names[4], icon: "crown" }
+      ];
+      let cur = tiers[0];
+      for (const tier of tiers) if (xp >= tier.min) cur = tier;
+      const span = Math.max(1, cur.max - cur.min);
+      const pct = Math.min(100, Math.round(((xp - cur.min) / span) * 100));
+      const toNext = Math.max(0, cur.max - xp);
+      return { ...cur, pct, toNext };
+    }
+
+    // ==================== DASHBOARD RENDER ====================
+    function updateDashboard() {
+      const m = computeMetrics(trades);
+      const d = T();
+
+      const netEl = document.getElementById("kpiNetVal");
+      netEl.innerText = fmtMoney(m.netUsd);
+      netEl.className = "font-mono text-xl font-bold mt-1.5 privacy-val " + (m.netUsd >= 0 ? "text-emerald-400" : "text-red-400");
+      document.getElementById("kpiNetSub").innerText = `${m.netPct >= 0 ? "+" : ""}${m.netPct.toFixed(1)}%`;
+
+      document.getElementById("kpiWRVal").innerText = `${m.winRate.toFixed(1)}%`;
+      document.getElementById("kpiWRSub").innerText = `${m.wins}W / ${m.losses}L`;
+
+      document.getElementById("kpiPFVal").innerText = m.pf >= 99 ? "∞" : m.pf.toFixed(2);
+      document.getElementById("kpiPFSub").innerText = `${d.tradesLabel}: ${m.total}`;
+
+      const expEl = document.getElementById("kpiExpVal");
+      expEl.innerText = `${m.expectancyR >= 0 ? "+" : ""}${m.expectancyR.toFixed(2)}R`;
+      expEl.className = "font-mono text-xl font-bold mt-1.5 " + (m.expectancyR >= 0 ? "text-emerald-400" : "text-red-400");
+      document.getElementById("kpiExpSub").innerText = `${fmtMoney(m.expectancyUsd)} ${d.perTradeShort}`;
+
+      document.getElementById("kpiDDVal").innerText = `-$${m.maxDdUsd.toFixed(0)}`;
+      document.getElementById("kpiDDSub").innerText = `-${m.maxDdR.toFixed(1)}R`;
+
+      document.getElementById("kpiRRVal").innerText = `1:${m.avgRR.toFixed(1)}`;
+      document.getElementById("kpiRRSub").innerText = `$${m.avgWin.toFixed(0)} / $${m.avgLoss.toFixed(0)}`;
+
+      renderDailyRisk();
+
+      const rank = getRankInfo(m.xp);
+      document.getElementById("rankMiniPill").innerText = `LVL ${rank.lvl} · ${rank.name}`;
+      const csEl = document.getElementById("currentStreakVal");
+      if (m.curStreak > 0) {
+        csEl.innerText = `+${m.curStreak} WIN`;
+        csEl.className = "font-mono text-lg sm:text-xl font-bold mt-1 text-emerald-400";
+      } else if (m.curStreak < 0) {
+        csEl.innerText = `${m.curStreak} LOSS`;
+        csEl.className = "font-mono text-lg sm:text-xl font-bold mt-1 text-red-400";
+      } else {
+        csEl.innerText = "0";
+        csEl.className = "font-mono text-lg sm:text-xl font-bold mt-1 text-slate-300";
+      }
+      document.getElementById("bestWinStreakVal").innerText = `${m.bestWinStreak} WIN`;
+      document.getElementById("disciplinePctVal").innerText = `${m.disciplinePct.toFixed(0)}%`;
+
+      const tiltBox = document.getElementById("antiTiltAlert");
+      if (m.curLossRun >= 3) {
+        tiltBox.classList.remove("hidden");
+        document.getElementById("antiTiltMsg").innerText = d.antiTiltBody(m.curLossRun);
+      } else {
+        tiltBox.classList.add("hidden");
+      }
+
+      renderCostOfMistakes(m);
+      renderTagsPerformance();
+      renderEquityChart(m);
+      renderRadarChart(m);
+      renderBreakdownChart();
+      renderDirectionAndPairs();
+      renderCalendar();
+    }
+
+    function renderDailyRisk() {
+      const d = T();
+      const today = new Date();
+      const pad = n => String(n).padStart(2, "0");
+      const todayStr = `${today.getFullYear()}-${pad(today.getMonth() + 1)}-${pad(today.getDate())}`;
+      const todayTrades = trades.filter(t => t.date.startsWith(todayStr));
+      const todayPnl = todayTrades.reduce((s, t) => s + getTradePnl(t), 0);
+
+      const card = document.getElementById("riskCard");
+      const valEl = document.getElementById("riskTodayVal");
+      const bar = document.getElementById("riskBar");
+      const badge = document.getElementById("riskStatusBadge");
+      const dot = document.getElementById("riskDot");
+
+      valEl.innerText = fmtMoney(todayPnl);
+      document.getElementById("riskLimitLabel").innerText = `${d.limitLabel}: $${dailyLossLimit}`;
+      document.getElementById("riskDepositLabel").innerText = `${d.depositLabel}: $${userBalance.toLocaleString("en-US")}`;
+
+      card.classList.remove("pulse-warn", "pulse-danger", "red-folder-card");
+      if (todayPnl >= 0 || dailyLossLimit <= 0) {
+        valEl.className = "font-mono text-2xl font-bold privacy-val " + (todayPnl > 0 ? "text-emerald-400" : "text-slate-100");
+        bar.style.width = "0%";
+        bar.className = "h-full rounded-full transition-all duration-300 bg-emerald-500";
+        badge.innerText = d.statusSafe;
+        badge.className = "px-2.5 py-1 rounded-md text-[10px] font-mono font-bold tracking-wider uppercase bg-emerald-500/15 text-emerald-400 border border-emerald-500/30";
+        dot.className = "w-2 h-2 rounded-full bg-emerald-400";
+        document.getElementById("riskPctUsed").innerText = `0% ${d.ofLimit}`;
+      } else {
+        const lossAbs = Math.abs(todayPnl);
+        const pct = (lossAbs / dailyLossLimit) * 100;
+        valEl.className = "font-mono text-2xl font-bold privacy-val text-red-400";
+        bar.style.width = `${Math.min(100, pct)}%`;
+        document.getElementById("riskPctUsed").innerText = `${Math.round(pct)}% ${d.ofLimit}`;
+
+        if (pct < 55) {
+          bar.className = "h-full rounded-full bg-amber-400";
+          badge.innerText = d.statusCaution;
+          badge.className = "px-2.5 py-1 rounded-md text-[10px] font-mono font-bold uppercase bg-amber-500/15 text-amber-300 border border-amber-500/30";
+          dot.className = "w-2 h-2 rounded-full bg-amber-400";
+        } else if (pct < 100) {
+          bar.className = "h-full rounded-full bg-orange-500";
+          badge.innerText = d.statusWarn;
+          badge.className = "px-2.5 py-1 rounded-md text-[10px] font-mono font-bold uppercase bg-orange-500/20 text-orange-300 border border-orange-500/40";
+          dot.className = "w-2 h-2 rounded-full bg-orange-500";
+          card.classList.add("pulse-warn");
+        } else {
+          bar.className = "h-full rounded-full bg-red-500 red-folder-bar";
+          badge.innerText = d.statusStop;
+          badge.className = "px-2.5 py-1 rounded-md text-[10px] font-mono font-bold uppercase bg-red-600 text-white";
+          dot.className = "w-2 h-2 rounded-full bg-red-500";
+          card.classList.add("pulse-danger", "red-folder-card");
+        }
+      }
+    }
+
+    function renderCostOfMistakes(m) {
+      const d = T();
+      document.getElementById("mistakeTradesCount").innerText = `${m.mistakeTrades} ${d.trShort}`;
+      const costEl = document.getElementById("mistakeCostVal");
+      costEl.innerText = fmtMoney(m.mistakeNetUsd);
+      costEl.className = "font-mono text-2xl font-bold privacy-val " + (m.mistakeNetUsd < 0 ? "text-red-300" : "text-emerald-300");
+
+      const leakMap = {};
+      trades.forEach(t => {
+        const pnl = getTradePnl(t);
+        getTradeMistakes(t).forEach(tag => {
+          leakMap[tag] = (leakMap[tag] || 0) + pnl;
+        });
+      });
+      const sortedLeaks = Object.entries(leakMap).sort((a, b) => a[1] - b[1]);
+      if (sortedLeaks.length > 0) {
+        document.getElementById("mistakeTopLeak").innerHTML = `${d.topLeakPrefix}: <strong class="text-[#f3d98b]">${sortedLeaks[0][0]}</strong> (${fmtMoney(sortedLeaks[0][1])})`;
+      } else {
+        document.getElementById("mistakeTopLeak").innerText = d.noMistakesYet;
+      }
+
+      const cleanNet = m.netUsd - m.mistakeNetUsd;
+      if (m.mistakeNetUsd < 0) {
+        document.getElementById("mistakeHypoNote").innerHTML = d.mistakeHypo(fmtMoney(cleanNet), fmtMoney(m.netUsd));
+      } else {
+        document.getElementById("mistakeHypoNote").innerText = d.mistakeCleanNote;
+      }
+    }
+
+    function setTagStatsFilter(cat) {
+      tagStatsFilter = cat;
+      document.querySelectorAll(".tag-filter-tab").forEach(b => {
+        const active = b.dataset.cat === cat;
+        b.className = active
+          ? "tag-filter-tab px-2 py-0.5 rounded bg-[rgba(212,175,55,0.2)] text-[#f3d98b]"
+          : "tag-filter-tab px-2 py-0.5 rounded text-slate-400 hover:text-white";
+      });
+      renderTagsPerformance();
+    }
+
+    function renderTagsPerformance() {
+      const d = T();
+      const map = {};
+      trades.forEach(t => {
+        const pnl = getTradePnl(t);
+        const win = isWinTrade(t);
+        if (tagStatsFilter === "all" || tagStatsFilter === "setup") {
+          getTradeSetups(t).forEach(tag => {
+            if (!map["S:" + tag]) map["S:" + tag] = { name: tag, type: "setup", pnl: 0, wins: 0, count: 0 };
+            map["S:" + tag].pnl += pnl;
+            if (win) map["S:" + tag].wins++;
+            map["S:" + tag].count++;
+          });
+        }
+        if (tagStatsFilter === "all" || tagStatsFilter === "mistake") {
+          getTradeMistakes(t).forEach(tag => {
+            if (!map["M:" + tag]) map["M:" + tag] = { name: tag, type: "mistake", pnl: 0, wins: 0, count: 0 };
+            map["M:" + tag].pnl += pnl;
+            if (win) map["M:" + tag].wins++;
+            map["M:" + tag].count++;
+          });
+        }
+      });
+
+      const list = Object.values(map).sort((a, b) => b.pnl - a.pnl);
+      const cont = document.getElementById("tagsStatsList");
+      if (!list.length) {
+        cont.innerHTML = `<div class="text-xs text-slate-500 text-center py-4">${d.noTagData}</div>`;
+        return;
+      }
+
+      cont.innerHTML = list.map(item => {
+        const wr = Math.round((item.wins / item.count) * 100);
+        const badgeCls = item.type === "mistake"
+          ? "bg-red-500/15 text-red-300 border-red-500/30"
+          : "bg-[rgba(212,175,55,0.12)] text-[#f3d98b] border-[rgba(212,175,55,0.28)]";
+        return `
+          <div class="rounded-xl bg-white/[0.025] border border-white/5 px-3 py-2.5 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded-md text-[11px] font-medium border ${badgeCls} truncate">${item.name}</span>
+                <span class="text-[11px] text-slate-400 font-mono">${item.count} ${d.trShort} · ${wr}% WR</span>
+              </div>
+            </div>
+            <div class="font-mono text-xs font-bold shrink-0 privacy-val ${item.pnl >= 0 ? "text-emerald-400" : "text-red-400"}">${fmtMoney(item.pnl)}</div>
+          </div>`;
+      }).join("");
+    }
+
+    // ==================== CHARTS ====================
+    function setEquityMode(mode) {
+      equityMode = mode;
+      document.querySelectorAll(".eq-mode-btn").forEach(b => {
+        const active = b.dataset.mode === mode;
+        b.className = active
+          ? "eq-mode-btn px-2.5 py-1 rounded-md bg-[rgba(212,175,55,0.2)] text-[#f3d98b]"
+          : "eq-mode-btn px-2.5 py-1 rounded-md text-slate-400 hover:text-white";
+      });
+      renderEquityChart(computeMetrics(trades));
+    }
+
+    function toggleCleanCurve() {
+      showCleanCurve = !showCleanCurve;
+      document.getElementById("cleanCurveToggle").classList.toggle("active", showCleanCurve);
+      renderEquityChart(computeMetrics(trades));
+    }
+
+    function renderEquityChart(m) {
+      const d = T();
+      const ctx = document.getElementById("equityChart").getContext("2d");
+      let cum = 0, cumClean = 0;
+      const labels = [d.eqStart];
+      const actualPts = [0];
+      const cleanPts = [0];
+
+      m.sorted.forEach((t, idx) => {
+        const val = equityMode === "usd" ? getTradePnl(t) : (equityMode === "r" ? getTradeR(t) : Number(t.result || 0));
+        cum += val;
+        if (getTradeMistakes(t).length === 0) cumClean += val;
+        labels.push(`#${idx + 1} ${t.coin}`);
+        actualPts.push(Number(cum.toFixed(2)));
+        cleanPts.push(Number(cumClean.toFixed(2)));
+      });
+
+      const grad = ctx.createLinearGradient(0, 0, 0, 280);
+      grad.addColorStop(0, "rgba(212, 175, 55, 0.34)");
+      grad.addColorStop(1, "rgba(212, 175, 55, 0.0)");
+
+      const unitLabel = equityMode === "usd" ? "$" : (equityMode === "r" ? "R" : "%");
+      const datasets = [{
+        label: `${d.eqActual} (${unitLabel})`,
+        data: actualPts,
+        borderColor: "#d4af37",
+        backgroundColor: grad,
+        borderWidth: 2.5,
+        pointRadius: 3,
+        pointBackgroundColor: "#f3d98b",
+        pointBorderColor: "#0a0c11",
+        fill: true,
+        tension: 0.35
+      }];
+
+      if (showCleanCurve) {
+        datasets.push({
+          label: `${d.eqClean} (${unitLabel})`,
+          data: cleanPts,
+          borderColor: "#22c55e",
+          borderDash: [5, 5],
+          borderWidth: 1.8,
+          pointRadius: 0,
+          fill: false,
+          tension: 0.35
+        });
+      }
+
+      if (equityChartInst) equityChartInst.destroy();
+      equityChartInst = new Chart(ctx, {
+        type: "line",
+        data: { labels, datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: "index", intersect: false },
+          plugins: {
+            legend: { labels: { color: "#94a3b8", boxWidth: 10, font: { size: 11 } } },
+            tooltip: {
+              backgroundColor: "#10131a",
+              borderColor: "rgba(212,175,55,0.45)",
+              borderWidth: 1,
+              titleColor: "#f3d98b",
+              bodyColor: "#e2e8f0"
+            }
+          },
+          scales: {
+            x: { display: false },
+            y: {
+              grid: { color: "rgba(255,255,255,0.05)" },
+              ticks: {
+                color: "#7c8598",
+                font: { family: "JetBrains Mono", size: 10 },
+                callback: v => equityMode === "usd" ? `$${v}` : (equityMode === "r" ? `${v}R` : `${v}%`)
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function renderRadarChart(m) {
+      const ctx = document.getElementById("radarChart").getContext("2d");
+      const wrScore = Math.min(100, Math.round(m.winRate * 1.25));
+      const rrScore = Math.min(100, Math.round((m.avgRR / 3) * 100));
+      const discScore = Math.round(m.disciplinePct);
+      const pfScore = Math.min(100, Math.round((Math.min(m.pf, 3) / 3) * 100));
+      const riskScore = m.total ? Math.max(15, Math.min(100, Math.round(100 - m.maxDdR * 8))) : 50;
+
+      const overall = m.total ? Math.round((wrScore + rrScore + discScore + pfScore + riskScore) / 5) : 0;
+      document.getElementById("mvpOverallScore").innerText = `${overall}/100`;
+
+      if (radarChartInst) radarChartInst.destroy();
+      radarChartInst = new Chart(ctx, {
+        type: "radar",
+        data: {
+          labels: T().radarLabels,
+          datasets: [{
+            label: "MVP DNA",
+            data: [wrScore, rrScore, discScore, pfScore, riskScore],
+            backgroundColor: "rgba(212, 175, 55, 0.22)",
+            borderColor: "#d4af37",
+            borderWidth: 2,
+            pointBackgroundColor: "#fbf0c4",
+            pointBorderColor: "#9a7221",
+            pointRadius: 3
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            r: {
+              min: 0, max: 100,
+              ticks: { display: false, stepSize: 25 },
+              grid: { color: "rgba(212, 175, 55, 0.14)" },
+              angleLines: { color: "rgba(212, 175, 55, 0.14)" },
+              pointLabels: { color: "#cbd5e1", font: { size: 10, family: "Inter", weight: "600" } }
+            }
+          }
+        }
+      });
+    }
+
+    function setBreakdownMode(mode) {
+      breakdownMode = mode;
+      document.querySelectorAll(".bd-mode-btn").forEach(b => {
+        const active = b.dataset.mode === mode;
+        b.className = active
+          ? "bd-mode-btn px-2.5 py-1 rounded-md bg-[rgba(212,175,55,0.2)] text-[#f3d98b]"
+          : "bd-mode-btn px-2.5 py-1 rounded-md text-slate-400 hover:text-white";
+      });
+      document.getElementById("breakdownChartTitle").innerText = mode === "sessions" ? T().bdSessionsTitle : T().bdWeekdaysTitle;
+      renderBreakdownChart();
+    }
+
+    function renderBreakdownChart() {
+      const d = T();
+      const ctx = document.getElementById("breakdownChart").getContext("2d");
+      let labels = [], data = [];
+      if (breakdownMode === "sessions") {
+        const keys = ["asia", "london", "overlap", "ny", "night"];
+        const totals = Object.fromEntries(keys.map(k => [k, 0]));
+        trades.forEach(t => {
+          const k = getSessionKey(t.date);
+          totals[k] += getTradePnl(t);
+        });
+        labels = keys.map(k => d.sessions[k]);
+        data = keys.map(k => totals[k]);
+      } else {
+        const names = d.weekdays;
+        const totals = [0, 0, 0, 0, 0, 0, 0];
+        trades.forEach(t => {
+          const dt = new Date(t.date.replace(" ", "T"));
+          if (!isNaN(dt.getTime())) {
+            const idx = dt.getDay() === 0 ? 6 : dt.getDay() - 1;
+            totals[idx] += getTradePnl(t);
+          }
+        });
+        labels = names;
+        data = totals;
+      }
+
+      const colors = data.map(v => v >= 0 ? "rgba(34, 197, 94, 0.78)" : "rgba(239, 68, 68, 0.78)");
+
+      if (breakdownChartInst) breakdownChartInst.destroy();
+      breakdownChartInst = new Chart(ctx, {
+        type: "bar",
+        data: {
+          labels,
+          datasets: [{ data, backgroundColor: colors, borderRadius: 6, maxBarThickness: 42 }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: "#94a3b8", font: { size: 11 } } },
+            y: { grid: { color: "rgba(255,255,255,0.05)" }, ticks: { color: "#7c8598", font: { family: "JetBrains Mono", size: 10 }, callback: v => `$${v}` } }
+          }
+        }
+      });
+    }
+
+    function renderDirectionAndPairs() {
+      const longs = trades.filter(t => t.position === "Long");
+      const shorts = trades.filter(t => t.position === "Short");
+      const calcDir = arr => ({
+        count: arr.length,
+        pnl: arr.reduce((s, t) => s + getTradePnl(t), 0),
+        wr: arr.length ? Math.round((arr.filter(isWinTrade).length / arr.length) * 100) : 0
+      });
+      const L = calcDir(longs), S = calcDir(shorts);
+
+      document.getElementById("directionStats").innerHTML = `
+        <div class="rounded-lg bg-emerald-500/5 border border-emerald-500/20 px-3 py-2 flex items-center justify-between text-xs">
+          <span class="font-semibold text-emerald-300">Long <span class="text-slate-400 font-mono">(${L.count} · ${L.wr}%)</span></span>
+          <span class="font-mono font-bold privacy-val ${L.pnl >= 0 ? "text-emerald-400" : "text-red-400"}">${fmtMoney(L.pnl)}</span>
+        </div>
+        <div class="rounded-lg bg-red-500/5 border border-red-500/20 px-3 py-2 flex items-center justify-between text-xs">
+          <span class="font-semibold text-red-300">Short <span class="text-slate-400 font-mono">(${S.count} · ${S.wr}%)</span></span>
+          <span class="font-mono font-bold privacy-val ${S.pnl >= 0 ? "text-emerald-400" : "text-red-400"}">${fmtMoney(S.pnl)}</span>
+        </div>`;
+
+      const pMap = {};
+      trades.forEach(t => {
+        if (!pMap[t.coin]) pMap[t.coin] = { coin: t.coin, pnl: 0, count: 0, wins: 0 };
+        pMap[t.coin].pnl += getTradePnl(t);
+        pMap[t.coin].count++;
+        if (isWinTrade(t)) pMap[t.coin].wins++;
+      });
+      const pList = Object.values(pMap).sort((a, b) => b.pnl - a.pnl);
+      document.getElementById("pairsStats").innerHTML = pList.length
+        ? pList.map(p => `
+          <div class="flex items-center justify-between text-xs py-1 px-2 rounded-lg bg-white/[0.02]">
+            <span class="font-mono font-semibold text-slate-200">${p.coin} <span class="text-slate-500 font-normal">(${p.count})</span></span>
+            <span class="font-mono font-bold privacy-val ${p.pnl >= 0 ? "text-emerald-400" : "text-red-400"}">${fmtMoney(p.pnl)}</span>
+          </div>`).join("")
+        : `<div class="text-xs text-slate-500">${T().noData}</div>`;
+    }
+
+    // ==================== CALENDAR ====================
+    function changeMonth(step) {
+      calendarDate.setMonth(calendarDate.getMonth() + step);
+      renderCalendar();
+    }
+
+    function renderCalendar() {
+      const d = T();
+      const year = calendarDate.getFullYear();
+      const month = calendarDate.getMonth();
+      document.getElementById("calendarMonthLabel").innerText = `${d.months[month]} ${year}`;
+      document.getElementById("calendarWeekdays").innerHTML = d.weekdays.map(w => `<div>${w}</div>`).join("");
+
+      const firstDay = new Date(year, month, 1).getDay();
+      const offset = firstDay === 0 ? 6 : firstDay - 1;
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const grid = document.getElementById("calendarGrid");
+
+      let html = "";
+      for (let i = 0; i < offset; i++) html += `<div class="cal-day empty"></div>`;
+      for (let day = 1; day <= daysInMonth; day++) {
+        const ds = `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+        const dayTrades = trades.filter(t => t.date.startsWith(ds));
+        const pnl = dayTrades.reduce((s, t) => s + getTradePnl(t), 0);
+        let cls = "cal-day";
+        if (dayTrades.length) cls += pnl >= 0 ? " win" : " loss";
+        html += `<div class="${cls}" onclick="openDayModal('${ds}')">
+          <span class="absolute top-1 left-1.5 text-[10px] font-mono text-slate-400">${day}</span>
+          ${dayTrades.length ? `
+            <div class="font-mono text-[11px] sm:text-xs font-bold privacy-val ${pnl >= 0 ? "text-emerald-300" : "text-red-300"}">${fmtMoney(pnl)}</div>
+            <div class="text-[9px] text-slate-400 hidden sm:block">${dayTrades.length} ${d.trShort}</div>
+          ` : ""}
+        </div>`;
+      }
+      grid.innerHTML = html;
+    }
+
+    function openDayModal(ds) {
+      const d = T();
+      const list = trades.filter(t => t.date.startsWith(ds));
+      const net = list.reduce((s, t) => s + getTradePnl(t), 0);
+      document.getElementById("dayModalDate").innerText = ds;
+      const netEl = document.getElementById("dayModalNet");
+      netEl.innerText = fmtMoney(net);
+      netEl.className = "font-mono text-2xl font-bold mt-1 privacy-val " + (net >= 0 ? "text-emerald-400" : "text-red-400");
+      document.getElementById("dayModalCount").innerText = d.dayTradesCount(list.length);
+
+      const box = document.getElementById("dayModalList");
+      box.innerHTML = list.length ? list.map(t => {
+        const pnl = getTradePnl(t);
+        const win = isWinTrade(t);
+        return `<div class="rounded-xl bg-white/[0.03] border border-white/5 px-3.5 py-2.5 flex items-center justify-between">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${t.position === "Long" ? "bg-emerald-500/20 text-emerald-300" : "bg-red-500/20 text-red-300"}">${t.position}</span>
+              <span class="font-mono font-bold text-sm text-white">${t.coin}</span>
+            </div>
+            ${t.setup ? `<p class="text-[11px] text-slate-400 mt-1 line-clamp-1">${t.setup}</p>` : ""}
+          </div>
+          <div class="text-right shrink-0 ml-2">
+            <div class="font-mono font-bold text-sm privacy-val ${win ? "text-emerald-400" : "text-red-400"}">${fmtMoney(pnl)}</div>
+            <div class="font-mono text-[10px] text-slate-400">${t.result}%</div>
+          </div>
+        </div>`;
+      }).join("") : `<div class="text-xs text-slate-500 text-center py-4">${d.noTradesDay}</div>`;
+
+      openModal("dayModal");
+    }
+
+    // ==================== JOURNAL TABLE ====================
+    function resetFilters() {
+      document.getElementById("filterSearch").value = "";
+      document.getElementById("filterPair").value = "ALL";
+      document.getElementById("filterOutcome").value = "ALL";
+      document.getElementById("filterDir").value = "ALL";
+      renderJournalTable();
+    }
+
+    function renderJournalTable() {
+      const d = T();
+      const q = document.getElementById("filterSearch").value.trim().toLowerCase();
+      const pair = document.getElementById("filterPair").value;
+      const out = document.getElementById("filterOutcome").value;
+      const dir = document.getElementById("filterDir").value;
+
+      const filtered = [...trades]
+        .sort((a, b) => new Date(b.date.replace(" ", "T")) - new Date(a.date.replace(" ", "T")))
+        .filter(t => {
+          if (pair !== "ALL" && t.coin !== pair) return false;
+          if (dir !== "ALL" && t.position !== dir) return false;
+          if (out === "WIN" && !isWinTrade(t)) return false;
+          if (out === "LOSS" && isWinTrade(t)) return false;
+          if (out === "MISTAKE" && getTradeMistakes(t).length === 0) return false;
+          if (q) {
+            const hay = `${t.coin} ${t.setup || ""} ${(t.tags || []).join(" ")} ${getTradeMistakes(t).join(" ")}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+      const netFiltered = filtered.reduce((s, t) => s + getTradePnl(t), 0);
+      document.getElementById("filterSummary").innerHTML = d.filterSummary(filtered.length, fmtMoney(netFiltered), netFiltered >= 0);
+
+      const tbody = document.getElementById("journalTableBody");
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-12 text-center text-slate-500 text-sm">${d.emptyJournal}</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(t => {
+        const pnl = getTradePnl(t);
+        const r = getTradeR(t);
+        const win = isWinTrade(t);
+        const setups = getTradeSetups(t);
+        const mistakes = getTradeMistakes(t);
+        const dateParts = t.date.split(" ");
+        const session = getSessionLabel(t.date);
+
+        const tagsHtml = [
+          ...setups.map(tg => `<span class="px-1.5 py-0.5 rounded text-[10px] bg-[rgba(212,175,55,0.12)] text-[#f3d98b] border border-[rgba(212,175,55,0.25)]">${tg}</span>`),
+          ...mistakes.map(tg => `<span class="px-1.5 py-0.5 rounded text-[10px] bg-red-500/15 text-red-300 border border-red-500/35">${tg}</span>`)
+        ].join(" ");
+
+        const imgBtn = (t.images && t.images.length)
+          ? `<button class="ml-1.5 text-[#d4af37] hover:text-white" onclick="openLightbox('${t.images[0]}')" title="${d.actScreenshot}"><i data-lucide="image" class="w-3.5 h-3.5 inline"></i></button>`
+          : "";
+
+        return `<tr class="hover:bg-white/[0.025] transition-colors">
+          <td class="py-3.5 px-4 whitespace-nowrap">
+            <div class="font-mono text-xs text-slate-200">${dateParts[0]}</div>
+            <div class="text-[10px] text-slate-500 font-mono">${dateParts[1] || ""} · ${session}</div>
+          </td>
+          <td class="py-3.5 px-4">
+            <div class="flex items-center font-mono font-bold text-sm text-white">${t.coin}${imgBtn}</div>
+            ${tagsHtml ? `<div class="flex flex-wrap gap-1 mt-1">${tagsHtml}</div>` : ""}
+            ${t.setup ? `<div class="text-[11px] text-slate-400 mt-1 max-w-xs truncate">${t.setup}</div>` : ""}
+          </td>
+          <td class="py-3.5 px-3 text-center">
+            <span class="px-2 py-0.5 rounded-md text-[11px] font-bold ${t.position === "Long" ? "bg-emerald-500/15 text-emerald-300 border border-emerald-500/30" : "bg-red-500/15 text-red-300 border border-red-500/30"}">${t.position}</span>
+          </td>
+          <td class="py-3.5 px-4 text-right whitespace-nowrap">
+            <div class="font-mono font-bold text-sm privacy-val ${win ? "text-emerald-400" : "text-red-400"}">${fmtMoney(pnl)}</div>
+            ${t.risk > 0 ? `<div class="font-mono text-[10px] ${r >= 2 ? "text-[#f3d98b]" : "text-slate-400"}">${r >= 0 ? "+" : ""}${r.toFixed(1)}R</div>` : ""}
+          </td>
+          <td class="py-3.5 px-3 text-right font-mono text-xs font-semibold ${win ? "text-emerald-400" : "text-red-400"}">${t.result > 0 ? "+" : ""}${t.result}%</td>
+          <td class="py-3.5 px-4 text-center whitespace-nowrap">
+            <div class="inline-flex items-center gap-1">
+              <button class="btn-ghost w-8 h-8 rounded-lg flex items-center justify-center" onclick="openShareModal(${t.id})" title="${d.actShare}">
+                <i data-lucide="share-2" class="w-3.5 h-3.5 text-[#d4af37]"></i>
+              </button>
+              <button class="btn-ghost w-8 h-8 rounded-lg flex items-center justify-center" onclick="editTrade(${t.id})" title="${d.actEdit}">
+                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+              </button>
+              <button class="btn-ghost w-8 h-8 rounded-lg flex items-center justify-center hover:border-red-500/50 hover:text-red-400" onclick="deleteTrade(${t.id})" title="${d.actDelete}">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </td>
+        </tr>`;
+      }).join("");
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // ==================== PROFILE & DIGEST ====================
+    function setDigestWindow(days) {
+      digestDays = days;
+      document.querySelectorAll(".digest-btn").forEach(b => {
+        const active = Number(b.dataset.days) === days;
+        b.className = active
+          ? "digest-btn px-3 py-1 rounded-md bg-[rgba(212,175,55,0.2)] text-[#f3d98b]"
+          : "digest-btn px-3 py-1 rounded-md text-slate-400 hover:text-white";
+      });
+      renderProfile();
+    }
+
+    function renderProfile() {
+      const d = T();
+      const m = computeMetrics(trades);
+      const rank = getRankInfo(m.xp);
+      document.getElementById("rankLevelLabel").innerText = `${d.rankLvlPrefix} ${rank.lvl} · ${d.rankDiscSuffix}`;
+      document.getElementById("rankTitle").innerText = rank.name;
+      document.getElementById("rankXPVal").innerText = `${m.xp} XP`;
+      document.getElementById("rankNextLabel").innerText = rank.toNext > 0 ? d.rankToNext(rank.toNext) : d.rankMaxed;
+      document.getElementById("rankProgressBar").style.width = `${rank.pct}%`;
+      document.getElementById("rankIcon").setAttribute("data-lucide", rank.icon);
+
+      const now = Date.now();
+      const sub = digestDays > 0
+        ? trades.filter(t => (now - new Date(t.date.replace(" ", "T")).getTime()) <= digestDays * 86400000)
+        : trades;
+      const sm = computeMetrics(sub);
+      const best = [...sub].sort((a, b) => getTradePnl(b) - getTradePnl(a))[0];
+      const worst = [...sub].sort((a, b) => getTradePnl(a) - getTradePnl(b))[0];
+
+      document.getElementById("digestGrid").innerHTML = `
+        <div class="rounded-xl bg-white/[0.025] border border-white/5 p-4">
+          <div class="text-[10px] uppercase tracking-wider text-slate-400">${d.digPeriodNet}</div>
+          <div class="font-mono text-xl font-bold mt-1 privacy-val ${sm.netUsd >= 0 ? "text-emerald-400" : "text-red-400"}">${fmtMoney(sm.netUsd)}</div>
+          <div class="text-[11px] text-slate-400 font-mono mt-0.5">${sm.total} ${d.trShort} · ${sm.winRate.toFixed(0)}% WR</div>
+        </div>
+        <div class="rounded-xl bg-emerald-500/5 border border-emerald-500/20 p-4">
+          <div class="text-[10px] uppercase tracking-wider text-emerald-300/80">${d.digBest}</div>
+          <div class="font-mono text-xl font-bold mt-1 text-emerald-400 privacy-val">${best ? fmtMoney(getTradePnl(best)) : "—"}</div>
+          <div class="text-[11px] text-slate-400 font-mono mt-0.5">${best ? `${best.coin} (${getTradeR(best).toFixed(1)}R)` : d.noData}</div>
+        </div>
+        <div class="rounded-xl bg-red-500/5 border border-red-500/20 p-4">
+          <div class="text-[10px] uppercase tracking-wider text-red-300/80">${d.digWorst}</div>
+          <div class="font-mono text-xl font-bold mt-1 text-red-400 privacy-val">${worst && getTradePnl(worst) < 0 ? fmtMoney(getTradePnl(worst)) : "—"}</div>
+          <div class="text-[11px] text-slate-400 font-mono mt-0.5">${worst && getTradePnl(worst) < 0 ? `${worst.coin}` : d.digNoLosses}</div>
+        </div>
+        <div class="rounded-xl bg-[rgba(212,175,55,0.06)] border border-[rgba(212,175,55,0.25)] p-4">
+          <div class="text-[10px] uppercase tracking-wider text-[#f3d98b]">${d.digDisc}</div>
+          <div class="font-mono text-xl font-bold mt-1 text-[#f3d98b]">${sm.disciplinePct.toFixed(0)}%</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">${d.digDiscSub}</div>
+        </div>`;
+
+      const has3R = trades.some(t => getTradeR(t) >= 3);
+      const hasNotes5 = trades.filter(t => t.setup && t.setup.length > 10).length >= 5;
+      const icons = ["zap", "crosshair", "brain", "flame", "crown", "book-open", "trending-up", "shield"];
+      const flags = [
+        m.total >= 1,
+        has3R,
+        m.total >= 5 && m.disciplinePct >= 80,
+        m.bestWinStreak >= 3,
+        m.netUsd >= 1000,
+        hasNotes5,
+        m.total >= 10 && m.pf >= 1.5,
+        m.total >= 20
+      ];
+
+      document.getElementById("achievementsGrid").innerHTML = d.achList.map((a, idx) => {
+        const ok = flags[idx];
+        return `
+        <div class="p-4 rounded-2xl border text-center transition-all ${ok
+          ? "border-[rgba(212,175,55,0.55)] bg-gradient-to-b from-[rgba(212,175,55,0.14)] to-[#0d1016] shadow-[0_0_20px_rgba(212,175,55,0.12)]"
+          : "border-white/5 bg-white/[0.015] opacity-45"}">
+          <div class="w-11 h-11 rounded-xl mx-auto mb-2.5 flex items-center justify-center ${ok ? "bg-[rgba(212,175,55,0.2)] text-[#f3d98b]" : "bg-white/5 text-slate-500"}">
+            <i data-lucide="${icons[idx]}" class="w-5 h-5"></i>
+          </div>
+          <div class="text-xs font-bold ${ok ? "text-[#f3d98b]" : "text-slate-300"}">${a.name}</div>
+          <div class="text-[11px] text-slate-400 mt-1">${a.desc}</div>
+        </div>`;
+      }).join("");
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // ==================== SHARE CARD 2.0 ====================
+    function openShareModal(tradeId) {
+      currentShareTradeId = tradeId;
+      openModal("shareModal");
+      setTimeout(renderShareCardPreview, 30);
+    }
+    function setShareRatio(ratio) {
+      shareRatio = ratio;
+      document.getElementById("shareRatio11").className = ratio === "1:1" ? "px-3 py-1 rounded-md bg-[rgba(212,175,55,0.2)] text-[#f3d98b]" : "px-3 py-1 rounded-md text-slate-400 hover:text-white";
+      document.getElementById("shareRatio916").className = ratio === "9:16" ? "px-3 py-1 rounded-md bg-[rgba(212,175,55,0.2)] text-[#f3d98b]" : "px-3 py-1 rounded-md text-slate-400 hover:text-white";
+      renderShareCardPreview();
+    }
+
+    function renderShareCardPreview() {
+      const t = trades.find(x => x.id === currentShareTradeId);
+      if (!t) return;
+      const canvas = document.getElementById("shareCanvas");
+      const ctx = canvas.getContext("2d");
+      const isVert = shareRatio === "9:16";
+      const W = 1080, H = isVert ? 1920 : 1080;
+      canvas.width = W; canvas.height = H;
+
+      const bg = ctx.createRadialGradient(W * 0.5, H * 0.25, 80, W * 0.5, H * 0.5, H * 0.85);
+      bg.addColorStop(0, "#171a23");
+      bg.addColorStop(1, "#060709");
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.strokeStyle = "rgba(212, 175, 55, 0.05)";
+      ctx.lineWidth = 1.5;
+      for (let x = 0; x < W; x += 72) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+      for (let y = 0; y < H; y += 72) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+
+      ctx.strokeStyle = "rgba(212, 175, 55, 0.45)";
+      ctx.lineWidth = 4;
+      ctx.strokeRect(42, 42, W - 84, H - 84);
+
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#cbd5e1";
+      ctx.font = "600 34px Montserrat, Inter, sans-serif";
+      ctx.fillText("MARKET VERSUS", W / 2, isVert ? 200 : 145);
+
+      const goldGrad = ctx.createLinearGradient(W / 2 - 220, 0, W / 2 + 220, 0);
+      goldGrad.addColorStop(0, "#fbf0c4");
+      goldGrad.addColorStop(0.5, "#d4af37");
+      goldGrad.addColorStop(1, "#9a7221");
+      ctx.fillStyle = goldGrad;
+      ctx.font = "800 68px Montserrat, Inter, sans-serif";
+      ctx.fillText("PERSON", W / 2, isVert ? 275 : 215);
+
+      const midY = isVert ? H * 0.45 : H * 0.48;
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "800 96px JetBrains Mono, monospace";
+      ctx.fillText(t.coin, W / 2, midY - 120);
+
+      const isLong = t.position === "Long";
+      ctx.fillStyle = isLong ? "rgba(34, 197, 94, 0.18)" : "rgba(239, 68, 68, 0.18)";
+      ctx.fillRect(W / 2 - 120, midY - 88, 240, 52);
+      ctx.fillStyle = isLong ? "#4ade80" : "#f87171";
+      ctx.font = "700 28px Inter, sans-serif";
+      ctx.fillText(isLong ? "LONG ▲" : "SHORT ▼", W / 2, midY - 52);
+
+      const pnl = getTradePnl(t);
+      const r = getTradeR(t);
+      const win = isWinTrade(t);
+      const hideUsd = document.getElementById("shareHideUsd").checked;
+      const mainText = hideUsd
+        ? (t.risk > 0 ? `${r >= 0 ? "+" : ""}${r.toFixed(1)}R` : `${t.result > 0 ? "+" : ""}${t.result}%`)
+        : fmtMoney(pnl);
+
+      ctx.shadowColor = win ? "rgba(34, 197, 94, 0.45)" : "rgba(239, 68, 68, 0.45)";
+      ctx.shadowBlur = 45;
+      ctx.fillStyle = win ? "#22c55e" : "#ef4444";
+      ctx.font = "800 165px JetBrains Mono, monospace";
+      ctx.fillText(mainText, W / 2, midY + 115);
+      ctx.shadowBlur = 0;
+
+      ctx.fillStyle = "#f3d98b";
+      ctx.font = "600 44px JetBrains Mono, monospace";
+      const subParts = [`ROI: ${t.result > 0 ? "+" : ""}${t.result}%`];
+      if (t.risk > 0) subParts.push(`R: ${r >= 0 ? "+" : ""}${r.toFixed(1)}R`);
+      ctx.fillText(subParts.join("  ·  "), W / 2, midY + 205);
+
+      const setups = getTradeSetups(t);
+      if (setups.length) {
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = "500 32px Inter, sans-serif";
+        ctx.fillText(setups.slice(0, 3).join("  •  "), W / 2, midY + 280);
+      }
+
+      ctx.fillStyle = "#d4af37";
+      ctx.font = "700 34px Montserrat, Inter, sans-serif";
+      ctx.fillText("M . V . P", W / 2, H - 130);
+      ctx.fillStyle = "#64748b";
+      ctx.font = "500 26px JetBrains Mono, monospace";
+      ctx.fillText(t.date.slice(0, 10), W / 2, H - 85);
+    }
+
+    function downloadShareCard() {
+      const t = trades.find(x => x.id === currentShareTradeId);
+      const canvas = document.getElementById("shareCanvas");
+      const link = document.createElement("a");
+      link.download = `MVP_${t ? t.coin.replace("/", "_") : "trade"}_${shareRatio.replace(":", "x")}.png`;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+      showToast(T().toastShareSaved);
+    }
+
+    // ==================== EXPORT / IMPORT ====================
+    function exportData() {
+      const payload = {
+        trades,
+        coins,
+        userBalance,
+        dailyLossLimit,
+        availableTags: [...setupTags, ...mistakeTags],
+        mvp_setupTags: setupTags,
+        mvp_mistakeTags: mistakeTags
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `mvp_journal_backup_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      closeModal("dataModal");
+      showToast(T().toastBackupSaved);
+    }
+
+    function importDataFile(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const data = JSON.parse(ev.target.result);
+          if (!Array.isArray(data.trades)) throw new Error("Invalid format");
+          trades = data.trades;
+          isDemoMode = false;
+          if (Array.isArray(data.coins)) coins = data.coins;
+          if (data.userBalance) userBalance = parseFloat(data.userBalance) || userBalance;
+          if (data.dailyLossLimit !== undefined) dailyLossLimit = parseFloat(data.dailyLossLimit) || 0;
+          if (Array.isArray(data.mvp_setupTags)) setupTags = data.mvp_setupTags;
+          if (Array.isArray(data.mvp_mistakeTags)) mistakeTags = data.mvp_mistakeTags;
+          lsSet("trades", trades);
+          lsSet("coins", coins);
+          lsSet("userBalance", userBalance);
+          lsSet("dailyLossLimit", dailyLossLimit);
+          lsSet("mvp_setupTags", setupTags);
+          lsSet("mvp_mistakeTags", mistakeTags);
+          document.getElementById("demoBanner").classList.add("hidden");
+          closeModal("dataModal");
+          updateAll();
+          showToast(T().toastImported(trades.length), "win");
+        } catch (err) {
+          showToast(T().toastImportErr, "danger");
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    }
+
+    // ==================== INIT ====================
+    function updateAll() {
+      renderPairsUI();
+      renderTagSelectors();
+      updateDashboard();
+      renderJournalTable();
+      renderProfile();
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      if (!Array.isArray(trades) || trades.length === 0) {
+        trades = buildDemoTrades();
+        isDemoMode = true;
+        document.getElementById("demoBanner").classList.remove("hidden");
+      }
+      document.documentElement.lang = currentLang;
+      document.getElementById("langBtn").innerText = currentLang.toUpperCase();
+      applyLanguage();
+      setNowDateTime();
+      setupDragAndDrop();
+      updateAll();
+      if (window.lucide) lucide.createIcons();
+    });
+  </script>
 </body>
 </html>
