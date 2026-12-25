@@ -912,6 +912,42 @@
       z-index: 400;
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  
+    /* === MOBILE RESPONSIVE POLISH === */
+    @media (max-width: 680px) {
+      body { padding-bottom: calc(28px + env(safe-area-inset-bottom)); }
+      .topbar { padding: 10px 12px; }
+      .topbar-inner { gap: 8px; }
+      .topbar-center { order: 3; width: 100%; }
+      .firm-pill-btn { width: 100%; justify-content: center; min-height: 40px; }
+      .clock-time { font-size: 14px; }
+      .brand-main { font-size: 12.5px; }
+      .shell { padding: 12px 10px 44px; gap: 14px; }
+      .col-stack { gap: 14px; }
+      .status-banner { padding: 16px 14px; border-radius: 16px; }
+      .status-icon { width: 40px; height: 40px; font-size: 18px; }
+      .status-title { font-size: 15px; }
+      .status-msg { font-size: 12px; }
+      .card-head { padding: 11px 13px; flex-wrap: wrap; }
+      .card-body { padding: 13px; }
+      .balance-main { font-size: 25px; }
+      .num-input, .text-input, .select-input, .risk-compact-input { font-size: 16px !important; }
+      .btn-gold, .btn-ghost, .btn-danger { min-height: 42px; }
+      .input-row { flex-wrap: wrap; }
+      #tradePnlInput { flex: 1 1 52%; }
+      #tradeNoteInput { flex: 1 1 40%; max-width: none !important; }
+      #addTradeBtn { width: 100%; }
+      #newsPasteInput { flex: 1 1 100%; }
+      #addNewsBtn { width: 100%; }
+      .modal-box { max-height: 92dvh; border-radius: 18px; }
+      .form-grid-2 { grid-template-columns: 1fr; }
+      .preset-grid { grid-template-columns: repeat(2, 1fr); }
+      .modal-foot { flex-wrap: wrap; }
+    }
+    @media (max-width: 400px) {
+      .form-grid-3 { grid-template-columns: 1fr 1fr; }
+      .form-grid-3 > .metric-box:last-child { grid-column: span 2; }
+    }
   </style>
 </head>
 <body>
