@@ -1111,10 +1111,71 @@
       .rr-grid { grid-template-columns: repeat(2, 1fr); }
       .grid-3 { grid-template-columns: 1fr 1fr; }
     }
+  
+    /* === MOBILE VIEW SWITCHER & RESPONSIVE POLISH === */
+    .mobile-view-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 4px;
+      margin-bottom: 2px;
+    }
+    .mobile-vtab {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-family: 'Montserrat', sans-serif;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 9px 10px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: 0.16s;
+    }
+    .mobile-vtab.active {
+      background: linear-gradient(180deg, rgba(212, 175, 55, 0.24), rgba(140, 101, 28, 0.14));
+      color: var(--gold-light);
+      border: 1px solid rgba(212, 175, 55, 0.42);
+    }
+    @media (min-width: 1080px) {
+      .mobile-view-tabs { display: none; }
+    }
+    @media (max-width: 1079px) {
+      body { padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
+      .terminal-shell { padding: 10px; gap: 12px; }
+      .chart-panel { height: 74dvh; min-height: 440px; }
+      body.mob-view-calc .chart-panel { display: none; }
+      body.mob-view-chart .calc-panel { display: none; }
+    }
+    @media (max-width: 520px) {
+      .calc-panel { padding: 14px 12px; border-radius: 18px; }
+      .header-row { flex-wrap: wrap; gap: 8px; }
+      .brand-main { font-size: 13px; }
+      .num-input, .search-input, .spec-inline-input { font-size: 16px !important; }
+      .grid-3 { grid-template-columns: 1fr 1fr; }
+      .grid-3 > .field:last-child { grid-column: span 2; }
+      .order-lot { font-size: 22px; }
+      .summary-strip { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+      .rr-grid { grid-template-columns: repeat(2, 1fr); }
+      .modal-box { max-height: 92dvh; border-radius: 18px; }
+      .asset-list { grid-template-columns: 1fr; }
+      .btn-gold, .btn-ghost { min-height: 44px; }
+    }
   </style>
 </head>
 <body>
   <div class="terminal-shell">
+    <!-- MOBILE VIEW SWITCHER (<1080px) -->
+    <div class="mobile-view-tabs" id="mobileViewTabs">
+      <button class="mobile-vtab active" id="mobTabCalc" type="button">🧮 Калькулятор</button>
+      <button class="mobile-vtab" id="mobTabChart" type="button">📈 График TradingView</button>
+    </div>
+
     <!-- LEFT: M.V.P. RISK CALCULATOR -->
     <section class="calc-panel" id="calcPanel">
       <!-- Header -->
@@ -1866,6 +1927,8 @@
       document.getElementById('lblCustTv').textContent = t.custTv;
       document.getElementById('tvFallbackTitle').textContent = t.tvFallbackTitle;
       document.getElementById('tvFallbackDesc').textContent = t.tvFallbackDesc;
+      document.getElementById('mobTabCalc').textContent = state.lang === 'ru' ? '🧮 Калькулятор' : '🧮 Calculator';
+      document.getElementById('mobTabChart').textContent = state.lang === 'ru' ? '📈 График' : '📈 Live Chart';
 
       renderAssetHeader();
       renderCatTabs();
@@ -2678,6 +2741,23 @@
     el.resetPricesBtn.addEventListener('click', () => selectAsset(state.activeSym, true));
 
     window.addEventListener('resize', () => drawPositionCanvas(state.calc, getAsset(state.activeSym)));
+
+    // Mobile Calculator / Chart view toggle
+    document.body.classList.add('mob-view-calc');
+    document.getElementById('mobTabCalc').addEventListener('click', () => {
+      document.body.classList.add('mob-view-calc');
+      document.body.classList.remove('mob-view-chart');
+      document.getElementById('mobTabCalc').classList.add('active');
+      document.getElementById('mobTabChart').classList.remove('active');
+      setTimeout(() => drawPositionCanvas(state.calc, getAsset(state.activeSym)), 40);
+    });
+    document.getElementById('mobTabChart').addEventListener('click', () => {
+      document.body.classList.add('mob-view-chart');
+      document.body.classList.remove('mob-view-calc');
+      document.getElementById('mobTabChart').classList.add('active');
+      document.getElementById('mobTabCalc').classList.remove('active');
+      loadTradingView(getAsset(state.activeSym).tv);
+    });
 
     // Boot
     (function init() {
