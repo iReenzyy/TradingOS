@@ -333,6 +333,33 @@
       filter: invert(0.85) sepia(0.4) saturate(2) hue-rotate(10deg);
       cursor: pointer;
     }
+  
+    /* === MOBILE RESPONSIVE ENHANCEMENTS === */
+    @media (max-width: 768px) {
+      body { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+      header .max-w-7xl { flex-wrap: wrap; padding: 10px 12px !important; gap: 8px !important; }
+      main { padding-left: 12px !important; padding-right: 12px !important; }
+      .mvp-card, .mvp-card-gold { border-radius: 14px; }
+      input, select, textarea { font-size: 16px !important; }
+      button { min-height: 36px; }
+      table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+      /* Calendar 7-col compact fit on mobile */
+      #calendarGrid { gap: 4px !important; }
+      #calendarGrid > div { min-height: 54px !important; padding: 4px !important; border-radius: 8px !important; }
+      #calendarGrid > div .text-xs { font-size: 10px !important; }
+      #calendarGrid > div .text-sm { font-size: 11px !important; }
+      /* Modals as mobile sheets */
+      [id$="Modal"] > div {
+        max-height: 92dvh !important;
+        width: 100% !important;
+        margin: 8px !important;
+        border-radius: 18px !important;
+      }
+    }
+    @media (max-width: 480px) {
+      #calendarGrid > div { min-height: 46px !important; padding: 3px !important; }
+      .font-display.text-2xl, .font-display.text-3xl { font-size: 1.35rem !important; }
+    }
   </style>
 </head>
 <body class="pb-16">
@@ -2387,18 +2414,25 @@
       renderBreakdownChart();
     }
 
+    let _lastBdMobile = window.innerWidth < 640;
     function renderBreakdownChart() {
       const d = T();
+      const isMobile = window.innerWidth < 640;
+      _lastBdMobile = isMobile;
       const ctx = document.getElementById("breakdownChart").getContext("2d");
-      let labels = [], data = [];
+      let labels = [], fullLabels = [], data = [];
       if (breakdownMode === "sessions") {
         const keys = ["asia", "london", "overlap", "ny", "night"];
+        const shortSess = currentLang === "ru"
+          ? { asia: "Азия", london: "Лондон", overlap: "LDN/NY", ny: "NY", night: "Ночь" }
+          : { asia: "Asia", london: "London", overlap: "LDN/NY", ny: "NY", night: "Night" };
         const totals = Object.fromEntries(keys.map(k => [k, 0]));
         trades.forEach(t => {
           const k = getSessionKey(t.date);
           totals[k] += getTradePnl(t);
         });
-        labels = keys.map(k => d.sessions[k]);
+        fullLabels = keys.map(k => d.sessions[k]);
+        labels = isMobile ? keys.map(k => shortSess[k]) : fullLabels;
         data = keys.map(k => totals[k]);
       } else {
         const names = d.weekdays;
@@ -2410,6 +2444,7 @@
             totals[idx] += getTradePnl(t);
           }
         });
+        fullLabels = names;
         labels = names;
         data = totals;
       }
@@ -2421,11 +2456,19 @@
         type: "bar",
         data: {
           labels,
-          datasets: [{ data, backgroundColor: colors, borderRadius: 6, maxBarThickness: 42 }]
+          datasets: [{
+            data,
+            backgroundColor: colors,
+            borderRadius: 6,
+            barPercentage: 0.62,
+            categoryPercentage: 0.78,
+            maxBarThickness: isMobile ? 28 : 42
+          }]
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
+          layout: { padding: { top: 4, bottom: 2, left: 0, right: 4 } },
           onHover: (event, elements) => {
             event.native.target.style.cursor = elements.length ? "pointer" : "default";
           },
@@ -2439,14 +2482,44 @@
               openWeekdayModal(idx);
             }
           },
-          plugins: { legend: { display: false } },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                title: items => (items && items.length ? fullLabels[items[0].dataIndex] : ""),
+                label: item => ` ${item.raw >= 0 ? "+" : "-"}$${Math.abs(item.raw).toFixed(2)}`
+              }
+            }
+          },
           scales: {
-            x: { grid: { display: false }, ticks: { color: "#94a3b8", font: { size: 11 } } },
-            y: { grid: { color: "rgba(255,255,255,0.05)" }, ticks: { color: "#7c8598", font: { family: "JetBrains Mono", size: 10 }, callback: v => `$${v}` } }
+            x: {
+              grid: { display: false },
+              ticks: {
+                color: "#94a3b8",
+                font: { size: isMobile ? 10 : 11, weight: "600" },
+                autoSkip: false,
+                maxRotation: 0,
+                minRotation: 0,
+                padding: 4
+              }
+            },
+            y: {
+              grid: { color: "rgba(255,255,255,0.05)" },
+              ticks: {
+                color: "#7c8598",
+                font: { family: "JetBrains Mono", size: 10 },
+                maxTicksLimit: isMobile ? 5 : 6,
+                callback: v => `$${v}`
+              }
+            }
           }
         }
       });
     }
+    window.addEventListener("resize", () => {
+      const nowMob = window.innerWidth < 640;
+      if (nowMob !== _lastBdMobile) renderBreakdownChart();
+    });
 
     function renderDirectionAndPairs() {
       const longs = trades.filter(t => t.position === "Long");
