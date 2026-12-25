@@ -226,6 +226,31 @@
             body.sidebar-open #mobile-overlay { opacity: 1; visibility: visible; }
             body.sidebar-open #edge-marker { opacity: 0; animation: none; }
         }
+
+        #mobile-menu-fab {
+            display: none;
+            position: fixed;
+            left: 14px;
+            bottom: calc(16px + env(safe-area-inset-bottom));
+            z-index: 88;
+            background: linear-gradient(180deg, rgba(24, 28, 38, 0.94) 0%, rgba(10, 12, 18, 0.96) 100%);
+            border: 1px solid rgba(212, 175, 55, 0.48);
+            color: var(--accent-light);
+            font-family: 'Montserrat', sans-serif;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            padding: 10px 14px;
+            border-radius: 999px;
+            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.7), 0 0 16px rgba(212, 175, 55, 0.16);
+            cursor: pointer;
+            align-items: center;
+            gap: 6px;
+        }
+        @media (max-width: 768px) {
+            #mobile-menu-fab { display: flex; }
+            body.sidebar-open #mobile-menu-fab { opacity: 0; pointer-events: none; }
+        }
     </style>
 </head>
 <body>
@@ -233,6 +258,7 @@
     <div id="mobile-swipe-zone"></div>
     <div id="edge-marker"></div>
     <div id="mobile-overlay" onclick="closeSidebarMobile()"></div>
+    <button id="mobile-menu-fab" type="button" onclick="openSidebarMobile()">☰ M.V.P.</button>
 
     <div id="sidebar">
         <div class="logo-wrap">
